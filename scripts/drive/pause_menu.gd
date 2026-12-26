@@ -25,9 +25,7 @@ func _ready() -> void:
 	_button(box, "Starta om", func() -> void: restarted.emit())
 	var cars := GameSettings.CARS.map(func(id: StringName) -> String: return GameSettings.car_spec(id).display_name)
 	_picker(box, "Bil", cars, GameSettings.CARS.find(GameSettings.car), _change_car)
-	_picker(box, "Grafik", Graphics.NAMES, GameSettings.graphics, func(level: int) -> void:
-		GameSettings.graphics = level
-		settings_changed.emit())
+	_picker(box, "Grafik", Graphics.NAMES, GameSettings.graphics, _change_graphics)
 	_slider(box, "Mjuk ratt runt mitten", GameSettings.steering_softness,
 		func(value: float) -> void: GameSettings.steering_softness = value)
 	_slider(box, "Vibration i ratten", GameSettings.vibration,
@@ -70,6 +68,16 @@ func _picker(parent: Node, text: String, names: Array, selected: int, action: Ca
 
 func _change_car(index: int) -> void:
 	GameSettings.car = GameSettings.CARS[index]
+	_reload()
+
+
+## The stage plants its trees and grass for one level, so it has to be built again.
+func _change_graphics(level: int) -> void:
+	GameSettings.graphics = level
+	_reload()
+
+
+func _reload() -> void:
 	GameSettings.save()
 	get_tree().paused = false
 	get_tree().reload_current_scene()

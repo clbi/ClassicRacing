@@ -423,7 +423,7 @@ func _update_model(delta: float) -> void:
 		_steering_wheel.basis = _steering_wheel_rest * Basis(Vector3.BACK, -controls.steer * PI / 2)
 	for light in _brake_lights:
 		light.emission_enabled = brake > 0.05
-		light.emission_energy_multiplier = 3.0
+		light.emission_energy_multiplier = 1.0
 	for light in _reverse_lights:
 		light.emission_enabled = gear < 0
 

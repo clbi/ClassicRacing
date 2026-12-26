@@ -82,7 +82,7 @@ func _test_car() -> void:
 
 	car.boost = 0.9
 	settle(car)
-	check("turbo whistles", car._whistle.volume_db > -25)
+	check("turbo whistles", car._whistle.volume_db > -35)
 	car.throttle = 0.0
 	car._physics_process(STEP)
 	check("turbo sighs on lift-off", car._release.playing)

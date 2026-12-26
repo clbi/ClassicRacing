@@ -94,7 +94,7 @@ func _ready() -> void:
 
 ## Call when a gear change starts.
 func shift() -> void:
-	_shift.volume_db = -11.0
+	_shift.volume_db = -9.0
 	_shift.play()
 
 
@@ -137,11 +137,11 @@ func _update_engine(delta: float) -> void:
 
 func _update_turbo(delta: float) -> void:
 	var spin := clampf(boost, 0.0, 1.0)
-	_set_level(_whistle, 0.13 * pow(spin, 1.5))
+	_set_level(_whistle, 0.035 * pow(spin, 1.5))
 	_whistle.pitch_scale = 0.55 + 0.75 * spin + 0.1 * clampf(rpm / 6500.0, 0.0, 1.0)
 	_boost_peak = maxf(spin, _boost_peak - delta * 1.5)
 	if throttle < 0.2 and _boost_peak > 0.35:
-		_release.volume_db = linear_to_db(0.4 * _boost_peak)
+		_release.volume_db = linear_to_db(0.2 * _boost_peak)
 		_release.pitch_scale = randf_range(0.93, 1.07)
 		_release.play()
 		_boost_peak = 0.0

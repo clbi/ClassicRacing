@@ -46,7 +46,9 @@ def build(out):
         return rpoly([(c - 0.360, 0.10), (c - 0.360, 0.36, 0.14), (c - 0.29, 0.59, 0.18), (c - 0.11, 0.68, 0.22), (c + 0.11, 0.68, 0.22), (c + 0.29, 0.59, 0.18), (c + 0.360, 0.36, 0.14), (c + 0.360, 0.10)])
 
     car.shell(radius, cabin, [door_win, quarter], [arch(F), arch(R)])
-    car.opening(rpoly([(-0.775, 1.025, 0.05), (0.775, 1.025, 0.05), (0.760, 1.328, 0.08), (-0.760, 1.328, 0.08)]), 1.3, 2.12)
+    screen = rpoly([(-0.775, 1.025, 0.05), (0.775, 1.025, 0.05), (0.760, 1.328, 0.08), (-0.760, 1.328, 0.08)])
+    car.opening(screen, 1.3, 2.12)
+    car.end_ring(screen, 0.016, 0.004, 0.02, "Rubber", "nose")
     # the big hatch window
     car._attach(hatch := prism(rpoly([(-0.70, 3.20, 0.08), (0.70, 3.20, 0.08), (0.70, 3.93, 0.08), (-0.70, 3.93, 0.08)]), "z", -0.12, 0.05, "BlackTrim"), "top")
     boolean(car.body, hatch)
@@ -66,29 +68,30 @@ def build(out):
     car.gap_end([(0.76, 0.89), (0.76, 0.600, 0.03), (0.0, 0.600)], "tail")
 
     # nose: slanted face with the three-part grille
-    car.end(rect(-0.835, 0.582, 0.835, 0.752, 0.01), 0.003, 0.02, "BlackTrim")
-    car.end(rpoly([(-0.150, 0.590, .02), (0.150, 0.590, .02), (0.185, 0.752, .02), (-0.185, 0.752, .02)]), 0.018, 0.0, "Chrome", r=0.006)
-    car.end(rpoly([(-0.138, 0.600, .015), (0.138, 0.600, .015), (0.171, 0.742, .015), (-0.171, 0.742, .015)]), 0.020, 0.0, "BlackTrim")
-    car.end(rpoly([(0.172, 0.602, .012), (0.355, 0.602, .012), (0.355, 0.740, .012), (0.205, 0.740, .012)]), 0.012, 0.0, "Chrome", r=0.004, mirror=True)
-    car.end(rpoly([(0.184, 0.611, .008), (0.346, 0.611, .008), (0.346, 0.731, .008), (0.212, 0.731, .008)]), 0.014, 0.0, "BlackTrim", mirror=True)
-    for z in (0.630, 0.654, 0.678, 0.702):
-        car.end(rect(-0.140, z, 0.140, z + 0.006), 0.024, 0.0, "Chrome")
-        car.end(rect(0.205, z, 0.344, z + 0.006), 0.017, 0.0, "Chrome", mirror=True)
-    car.end(rect(0.372, 0.592, 0.735, 0.746, 0.012), 0.016, 0.0, "HeadlightGlass", r=0.008, mirror=True)
+    car.recess(rect(-0.742, 0.588, 0.742, 0.752, 0.010), 0.080)
+    centre = rpoly([(-0.138, 0.600, .015), (0.138, 0.600, .015), (0.171, 0.742, .015), (-0.171, 0.742, .015)])
+    outer = rpoly([(0.184, 0.611, .008), (0.346, 0.611, .008), (0.346, 0.731, .008), (0.212, 0.731, .008)])
+    car.end_ring(centre, 0.013, 0.016, 0.03, "Chrome")
+    car.end_ring(outer, 0.010, 0.010, 0.03, "Chrome", mirror=True)
+    for z in (0.624, 0.641, 0.658, 0.675, 0.692, 0.709):
+        car.end(rect(-0.140, z, 0.140, z + 0.006), 0.008, 0.02, "Chrome")
+        car.end(rect(0.205, z, 0.344, z + 0.006), 0.004, 0.02, "Chrome", mirror=True)
+    car.headlamp(0.368, 0.596, 0.733, 0.744)
     car.end(rect(0.748, 0.592, hw + 0.006, 0.746, 0.008), 0.014, 0.15, "Indicator", r=0.006, mirror=True)
 
     car.bumper(True, 0.375, 0.560, 0.52, corner=0.09, out=0.018, r=0.03, strip=(0.470, 0.482, "Chrome"))
     car.bumper(False, 0.375, 0.560, 0.82, corner=0.09, out=0.018, r=0.03, strip=(0.470, 0.482, "Chrome"))
     car.bumper(True, 0.200, 0.372, 0.50, corner=0.12, out=-0.030, r=0.02, setback=0.060)
-    car.add(prism(rect(-0.26, 0.390, 0.26, 0.465, 0.006), "s", -0.004, 0.02, "Plate"))
+    car.plate("SVB 900", 0, 0.425, -0.002, h=0.050)
+    mud_flaps(car, (F, R))
+    car.wipers(1.045, 0.44)
+    car.mirrors(1.88, 0.975, "BlackTrim", arm=0.045)
 
     for a, b in ((1.310, 1.612), (1.632, 2.688), (2.706, 3.080)):
         car.side(rect(a, 0.430, b, 0.530, 0.010), 0.017, 0.01, "BlackTrim", 0.009)
         car.side(rect(a + 0.004, 0.474, b - 0.004, 0.482), 0.020, 0.0, "Chrome")
     car.side(rect(1.300, 0.215, 3.090, 0.290, 0.02), 0.014, 0.01, "BlackTrim", 0.010)
     car.side(rect(2.430, 0.840, 2.620, 0.880, 0.012), 0.018, 0.0, "BlackTrim", 0.007)
-    car.side(rpoly([(1.840, 0.970, .02), (1.950, 0.970, .02), (1.935, 1.085, .03), (1.865, 1.085, .03)]), 0.165, -0.045, "BlackTrim", 0.02)
-    car.side(rect(1.860, 0.960, 1.925, 0.990), 0.08, 0.03, "BlackTrim")
 
     # rubber spoiler round the lower edge of the hatch glass
     car.lid(rpoly([(-0.80, 4.025, .05), (0.80, 4.025, .05), (0.80, 4.185, .06), (-0.80, 4.185, .06)]), 0.050, 0.02, "BlackTrim", r=0.03)
@@ -102,9 +105,9 @@ def build(out):
     lamp(0.500, 0.610, 0.682, 0.757, "BrakeLight")
     lamp(0.385, 0.610, 0.492, 0.680, "ReverseLight")
     lamp(0.385, 0.688, 0.492, 0.757, "BrakeLight")
-    car.end(rect(-0.26, 0.625, 0.26, 0.738, 0.006), 0.010, 0.0, "Plate", "tail")
+    car.plate("SVB 900", 0, 0.682, 0, front=False)
 
-    fittings = car.cabin_fittings(1.80, 2.22, 2.95, half=0.58)
+    fittings = car.cabin_fittings(1.80, 2.22, 2.95, half=0.58, mirror_at=(1.99, 1.270))
     ex = prism(circle(-0.50, 0.28, 0.030, 20), "s", 4.35, 4.66, "Chrome")
     car.finish([*fittings, ex])
     car.steering_wheel()

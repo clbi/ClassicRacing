@@ -58,7 +58,7 @@ Grusplanen finns kvar i `scenes/stages/gravel_pad.tscn`. Byt `stage_scene` i `sc
 
 ### Ljud
 
-Alla ljud i `assets/audio` är egna och skapas av `python3 tools/audio/generate.py` (kräver numpy). Inga inspelningar används. Volymen för motor, däck och omgivning ställs in per buss i `default_bus_layout.tres`.
+Ljuden i `assets/audio` byggs av `python3 tools/audio/generate.py` (kräver numpy, scipy och ffmpeg) från riktiga inspelningar i `tools/audio/sources`. Vem som spelat in vad står i [CREDITS.md](CREDITS.md), som ska följa med spelet. Volymen för motor, däck och omgivning ställs in per buss i `default_bus_layout.tres`.
 
 Så här spelar du in en kort påhittad körning med spelets riktiga ljudmix, för att lyssna efter en ändring:
 

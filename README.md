@@ -2,7 +2,7 @@
 
 Ett rallyspel för Windows med klassiska bilar från 80- och 90-talet, gjort för att köras med ratt. Planen finns i [ärende 1](https://github.com/clbi/ClassicRacing/issues/1).
 
-Just nu går det att köra rallysträckan Skogsvägen på tid och att ställa in ratten.
+Just nu går det att köra rallysträckan Skogsvägen på tid med fyra bilar (Volvo 240, Saab 900 Turbo, Volvo 740 Turbo och Toyota Celica GT-Four) och att ställa in ratten.
 
 ## Utveckling
 

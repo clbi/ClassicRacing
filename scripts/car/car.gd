@@ -46,6 +46,8 @@ var _previous_velocity := Vector3.ZERO
 var _model: Node3D
 var _steering_wheel: Node3D
 var _steering_wheel_rest: Basis
+var _brake_lights: Array[StandardMaterial3D] = []
+var _reverse_lights: Array[StandardMaterial3D] = []
 var _audio: Node
 
 
@@ -390,6 +392,25 @@ func _add_model() -> void:
 	_steering_wheel = _model.find_child("SteeringWheel", true, false)
 	if _steering_wheel != null:
 		_steering_wheel_rest = _steering_wheel.basis
+	_brake_lights = _own_lights("BrakeLight", Color("ff2a1a"))
+	_reverse_lights = _own_lights("ReverseLight", Color("fff4dc"))
+
+
+## Gives this car its own copy of a lamp material, so that lighting it leaves other cars alone.
+func _own_lights(material_name: String, color: Color) -> Array[StandardMaterial3D]:
+	var lights: Array[StandardMaterial3D] = []
+	for node: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		if node.mesh == null:
+			continue
+		for i in node.mesh.get_surface_count():
+			var original := node.mesh.surface_get_material(i) as StandardMaterial3D
+			if original == null or original.resource_name != material_name:
+				continue
+			var light: StandardMaterial3D = original.duplicate()
+			light.emission = color
+			node.set_surface_override_material(i, light)
+			lights.append(light)
+	return lights
 
 
 func _update_model(delta: float) -> void:
@@ -400,6 +421,11 @@ func _update_model(delta: float) -> void:
 	if _steering_wheel != null:
 		# Turns as far as the player's own wheel does.
 		_steering_wheel.basis = _steering_wheel_rest * Basis(Vector3.BACK, -controls.steer * PI / 2)
+	for light in _brake_lights:
+		light.emission_enabled = brake > 0.05
+		light.emission_energy_multiplier = 3.0
+	for light in _reverse_lights:
+		light.emission_enabled = gear < 0
 
 
 func _add_audio() -> void:

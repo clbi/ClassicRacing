@@ -23,6 +23,7 @@ func _ready() -> void:
 
 	_button(box, "Fortsätt", func() -> void: resumed.emit())
 	_button(box, "Starta om", func() -> void: restarted.emit())
+	_car_picker(box)
 	_slider(box, "Mjuk ratt runt mitten", GameSettings.steering_softness,
 		func(value: float) -> void: GameSettings.steering_softness = value)
 	_slider(box, "Vibration i ratten", GameSettings.vibration,
@@ -44,6 +45,30 @@ func _ready() -> void:
 	box.add_child(keys)
 	_button(box, "Ställ in ratten", _open_wheel_test)
 	_button(box, "Avsluta spelet", func() -> void: get_tree().quit())
+
+
+func _car_picker(parent: Node) -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "Bil"
+	label.custom_minimum_size.x = 210
+	row.add_child(label)
+	var picker := OptionButton.new()
+	picker.focus_mode = FOCUS_NONE
+	picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	for id in GameSettings.CARS:
+		picker.add_item(GameSettings.car_spec(id).display_name)
+	picker.selected = GameSettings.CARS.find(GameSettings.car)
+	picker.item_selected.connect(_change_car)
+	row.add_child(picker)
+	parent.add_child(row)
+
+
+func _change_car(index: int) -> void:
+	GameSettings.car = GameSettings.CARS[index]
+	GameSettings.save()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _open_wheel_test() -> void:

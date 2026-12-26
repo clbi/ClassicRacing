@@ -407,7 +407,10 @@ func _own_lights(material_name: String, color: Color) -> Array[StandardMaterial3
 			if original == null or original.resource_name != material_name:
 				continue
 			var light: StandardMaterial3D = original.duplicate()
+			# Lit through the lens pattern, so that the lamp does not turn into a flat patch.
 			light.emission = color
+			light.emission_texture = light.albedo_texture
+			light.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			node.set_surface_override_material(i, light)
 			lights.append(light)
 	return lights
@@ -423,7 +426,7 @@ func _update_model(delta: float) -> void:
 		_steering_wheel.basis = _steering_wheel_rest * Basis(Vector3.BACK, -controls.steer * PI / 2)
 	for light in _brake_lights:
 		light.emission_enabled = brake > 0.05
-		light.emission_energy_multiplier = 1.0
+		light.emission_energy_multiplier = 1.5
 	for light in _reverse_lights:
 		light.emission_enabled = gear < 0
 

@@ -67,7 +67,7 @@ func add_cottage(offset: float, lateral: float) -> void:
 	var house := _group(_on_ground(offset, lateral))
 	house.basis = Basis(Vector3.UP, -_route.heading_at(offset) - signf(lateral) * PI / 2.0)
 	_box(house, Vector3(0, -0.6, 0), Vector3(8.2, 2.0, 5.7), Color("7d7a74"))
-	_box(house, Vector3(0, 1.75, 0), Vector3(8.0, 2.9, 5.5), FALU_RED, true)
+	_box(house, Vector3(0, 1.75, 0), Vector3(8.0, 2.9, 5.5), FALU_RED, true).material_override = _planks()
 	for x: float in [-4.0, 4.0]:
 		for z: float in [-2.75, 2.75]:
 			_box(house, Vector3(x, 1.75, z), Vector3(0.22, 2.9, 0.22), WHITE)
@@ -80,10 +80,13 @@ func add_cottage(offset: float, lateral: float) -> void:
 	_box(house, Vector3(2.2, 5.2, 0), Vector3(0.7, 1.6, 0.7), Color("8c5a46"))
 	var gable := PrismMesh.new()
 	gable.size = Vector3(5.5, 1.9, 7.9)
-	_mesh(house, gable, Vector3(0, 4.15, 0), FALU_RED).rotation.y = PI / 2.0
+	var gable_walls := _mesh(house, gable, Vector3(0, 4.15, 0), FALU_RED)
+	gable_walls.material_override = _planks()
+	gable_walls.rotation.y = PI / 2.0
 	for side: float in [-1.0, 1.0]:
 		var roof := _box(house, Vector3(0, 4.22, side * 1.55), Vector3(8.8, 0.14, 3.75), ROOF)
 		roof.rotation.x = side * atan2(1.9, 2.75)
+		roof.material_override = _textured("roof", Color(0.85, 0.75, 0.7), Vector3.ONE * 0.45)
 
 
 func add_timber(offset: float, lateral: float) -> void:
@@ -97,7 +100,9 @@ func add_timber(offset: float, lateral: float) -> void:
 			log_mesh.height = 5.0
 			log_mesh.radial_segments = 10
 			var place := Vector3((i - (5 - layer) / 2.0) * 0.54, 0.25 + layer * 0.46, 0.13 * (i % 3))
-			_mesh(pile, log_mesh, place, WOOD.darkened(0.12 * ((i + layer) % 3))).rotation.x = PI / 2.0
+			var log_model := _mesh(pile, log_mesh, place, WOOD)
+			log_model.material_override = _textured("pine_bark", Color(0.95, 0.85, 0.8), Vector3.ONE * 0.8)
+			log_model.rotation.x = PI / 2.0
 	_collision(pile, Vector3(0, 0.9, 0), Vector3(3.2, 1.9, 5.0))
 
 
@@ -151,6 +156,27 @@ func _mesh(parent: Node3D, mesh: PrimitiveMesh, at: Vector3, color: Color) -> Me
 	instance.visibility_range_end = 400.0
 	parent.add_child(instance)
 	return instance
+
+
+## Upright boards painted in Falun red.
+func _planks() -> StandardMaterial3D:
+	var material := _textured("planks", Color("b0402e"), Vector3.ONE * 0.5)
+	material.uv1_triplanar_sharpness = 8.0
+	return material
+
+
+func _textured(picture: String, tint: Color, scale_of_picture: Vector3) -> StandardMaterial3D:
+	if not _materials.has(picture):
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = load("res://assets/ground/%s_color.jpg" % picture)
+		material.normal_enabled = true
+		material.normal_texture = load("res://assets/ground/%s_normal.jpg" % picture)
+		material.albedo_color = tint
+		material.roughness = 0.9
+		material.uv1_triplanar = true
+		material.uv1_scale = scale_of_picture
+		_materials[picture] = material
+	return _materials[picture]
 
 
 func _collision(parent: Node3D, at: Vector3, size: Vector3) -> void:

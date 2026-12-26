@@ -21,8 +21,11 @@ const CHUNK_CELLS := 12
 const CHUNK := CELL * CHUNK_CELLS
 ## The ground is built out to about this far from the road.
 const WIDTH := 105.0
+## And this far past the edge of the lake, so that it has a far shore.
+const BEYOND_LAKE := 70.0
 const GROUND_BELOW_ROAD := 1.5
 const LAKE_DEPTH := 4.0
+const GROUND_NOISE := preload("res://scenes/stages/ground_noise.tres")
 
 var route: StageRoute
 ## Corners (x, z) of the squares of ground that exist, CHUNK metres wide.
@@ -134,7 +137,7 @@ func _lowest_road_near_lake() -> float:
 func _build_road() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = load("res://shaders/gravel_road.gdshader")
-	_add_noise(material)
+	_add_textures(material, {"packed": "road_packed", "loose": "road_loose", "verge": "moss"})
 	var profile: Array[Vector2] = []
 	for i in range(PROFILE.size() - 1, 0, -1):
 		profile.append(Vector2(-PROFILE[i].x, PROFILE[i].y))
@@ -164,18 +167,22 @@ func _build_road() -> void:
 
 func _find_chunks() -> void:
 	var found := {}
-	var reach := ceili(WIDTH / CHUNK)
 	for i in range(0, route.points.size(), 8):
-		var point := route.points[i]
-		var middle := Vector2i(floori(point.x / CHUNK), floori(point.z / CHUNK))
-		for x in range(-reach, reach + 1):
-			for z in range(-reach, reach + 1):
-				var chunk := middle + Vector2i(x, z)
-				var centre := (Vector2(chunk) + Vector2(0.5, 0.5)) * CHUNK
-				if centre.distance_to(Vector2(point.x, point.z)) < WIDTH + CHUNK * 0.5:
-					found[chunk] = true
+		_find_chunks_around(route.points[i], WIDTH, found)
+	_find_chunks_around(lake_centre, lake_radius * 1.5 + BEYOND_LAKE, found)
 	for chunk: Vector2i in found:
 		chunks.append(Vector2(chunk) * CHUNK)
+
+
+func _find_chunks_around(point: Vector3, width: float, found: Dictionary) -> void:
+	var reach := ceili(width / CHUNK)
+	var middle := Vector2i(floori(point.x / CHUNK), floori(point.z / CHUNK))
+	for x in range(-reach, reach + 1):
+		for z in range(-reach, reach + 1):
+			var chunk := middle + Vector2i(x, z)
+			var centre := (Vector2(chunk) + Vector2(0.5, 0.5)) * CHUNK
+			if centre.distance_to(Vector2(point.x, point.z)) < width + CHUNK * 0.5:
+				found[chunk] = true
 
 
 func _build_ground(corner: Vector2) -> void:
@@ -186,7 +193,9 @@ func _build_ground(corner: Vector2) -> void:
 		_ground_material.set_shader_parameter(
 			"lake", Vector3(lake_centre.x, lake_centre.z, lake_radius * 1.5)
 		)
-		_add_noise(_ground_material)
+		_add_textures(
+			_ground_material, {"moss": "moss", "needles": "needles", "undergrowth": "undergrowth"}
+		)
 	# One extra cell all around gives normals that match the neighbouring chunk.
 	var side := CHUNK_CELLS + 3
 	var heights := PackedFloat32Array()
@@ -212,10 +221,9 @@ func _build_lake() -> void:
 	disc.top_radius = lake_radius * 1.45
 	disc.bottom_radius = disc.top_radius
 	disc.height = 0.02
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color("2c4a5a")
-	water.metallic = 0.5
-	water.roughness = 0.06
+	var water := ShaderMaterial.new()
+	water.shader = load("res://shaders/lake.gdshader")
+	water.set_shader_parameter("noise", GROUND_NOISE)
 	disc.material = water
 	var instance := MeshInstance3D.new()
 	instance.mesh = disc
@@ -236,8 +244,13 @@ func _add_surface(grid: SurfaceGrid, material: Material) -> void:
 	add_child(body)
 
 
-static func _add_noise(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("noise", preload("res://scenes/stages/ground_noise.tres"))
+## Pictures are shader parameter -> name in assets/ground.
+static func _add_textures(material: ShaderMaterial, pictures: Dictionary) -> void:
+	material.set_shader_parameter("noise", GROUND_NOISE)
+	for parameter: String in pictures:
+		for part: String in ["color", "normal"]:
+			var picture := load("res://assets/ground/%s_%s.jpg" % [pictures[parameter], part])
+			material.set_shader_parameter("%s_%s" % [parameter, part], picture)
 
 
 ## Collects a grid of points, row by row, into a mesh.

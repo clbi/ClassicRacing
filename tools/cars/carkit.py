@@ -25,7 +25,7 @@ MATERIALS = {
     "BlackTrim": ((0.022, 0.022, 0.024), 0.0, 0.55, 1.0, 0),
     "Chrome": ((0.78, 0.78, 0.8), 1.0, 0.18, 1.0, 0),
     "Glass": ((0.03, 0.045, 0.05), 0.0, 0.05, 0.28, 0),
-    "HeadlightGlass": ((0.86, 0.9, 0.93), 0.1, 0.12, 1.0, 0),
+    "HeadlightGlass": ((0.9, 0.93, 0.95), 0.0, 0.05, 0.22, 0),
     "BrakeLight": ((0.5, 0.008, 0.008), 0.0, 0.18, 1.0, 0),
     "ReverseLight": ((0.8, 0.8, 0.78), 0.0, 0.2, 1.0, 0),
     "Indicator": ((0.80, 0.16, 0.005), 0.0, 0.2, 1.0, 0),
@@ -35,6 +35,16 @@ MATERIALS = {
     "Tyre": ((0.018, 0.018, 0.019), 0.0, 0.85, 1.0, 0),
     "Rim": ((0.55, 0.56, 0.58), 0.75, 0.32, 1.0, 0),
     "Plate": ((0.82, 0.82, 0.8), 0.0, 0.5, 1.0, 0),
+    "Rubber": ((0.012, 0.012, 0.012), 0.0, 0.7, 1.0, 0),
+    "Reflector": ((0.85, 0.86, 0.88), 1.0, 0.12, 1.0, 0),
+    "Mirror": ((0.9, 0.9, 0.92), 1.0, 0.02, 1.0, 0),
+    "Bulb": ((0.95, 0.93, 0.85), 0.0, 0.2, 1.0, 0),
+    "BrakeDisc": ((0.30, 0.29, 0.28), 0.9, 0.38, 1.0, 0),
+    "Caliper": ((0.10, 0.10, 0.10), 0.4, 0.6, 1.0, 0),
+    "Headliner": ((0.42, 0.40, 0.36), 0.0, 0.95, 1.0, 0),
+    "DoorCard": ((0.075, 0.068, 0.062), 0.0, 0.9, 1.0, 0),
+    "Dial": ((0.75, 0.75, 0.72), 0.0, 0.6, 1.0, 0),
+    "Needle": ((0.8, 0.12, 0.02), 0.0, 0.5, 1.0, 0),
 }
 
 
@@ -197,6 +207,37 @@ def pillow(poly, axis, lo, hi, r, mat, seg=4, both=True):
     return obj_from(verts, faces, mat)
 
 
+def ring(inner, outer, axis, lo, hi, mat):
+    """Flat band between two outlines with the same number of points."""
+    n = len(inner)
+    f = AXES[axis]
+    v = [f(*q, h) for h in (lo, hi) for loop in (inner, outer) for q in loop]
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces += [[2 * n + i, 2 * n + j, 3 * n + j, 3 * n + i], [i, j, n + j, n + i], [i, j, 2 * n + j, 2 * n + i], [n + i, n + j, 3 * n + j, 3 * n + i]]
+    return obj_from(v, faces, mat)
+
+
+def text(string, size, depth, mat, squeeze=1.0):
+    """Raised letters facing -s, centred on the origin."""
+    cu = bpy.data.curves.new("text", "FONT")
+    cu.body = string
+    cu.size = size
+    cu.align_x, cu.align_y = "CENTER", "CENTER"
+    cu.resolution_u = 2
+    ob = bpy.data.objects.new("text", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob)
+    out = bpy.data.objects.new("text", me)
+    bpy.context.scene.collection.objects.link(out)
+    me.materials.clear()
+    me.materials.append(material(mat))
+    move(out, lambda x, y, z: (x * squeeze, z - depth, y))
+    return out
+
+
 def join(objs, name=None):
     objs = [o for o in objs if o]
     base = objs[0]
@@ -313,7 +354,7 @@ class Car:
         self.parts = []
         self.cutters = []
         self.step = 0.07
-        self.body_step = 0.055
+        self.body_step = 0.042
         self.origin_s = spec["front_overhang"] + spec["wheelbase"] / 2
 
     # silhouette lookups
@@ -392,6 +433,85 @@ class Car:
         self.add(pillow(shape(self.hw + out, setback, corner), "z", z0, z1, r, mat, 3))
         if strip:
             self.add(pillow(shape(self.hw + out + 0.005, setback - 0.005, corner + 0.005), "z", strip[0], strip[1], 0.004, strip[2], 1))
+
+    def recess(self, poly, depth, mat="Gap", where="nose"):
+        """Cut a pocket into the nose or tail."""
+        boolean(self.body, self._attach(prism(poly, "s", -0.06, depth, mat), where))
+
+    def end_ring(self, poly, w, out, inn, mat, where="nose", mirror=False):
+        polys = [poly] + ([[(-a, b) for a, b in poly]] if mirror else [])
+        for p in polys:
+            self.add(self._attach(ring(p, grow(p, w), "s", -out, inn, mat), where))
+
+    def lid_ring(self, poly, w, out, inn, mat):
+        self.add(self._attach(ring(poly, grow(poly, w), "z", -inn, out, mat), "top"))
+
+    def headlamp(self, x0, z0, x1, z1, depth=0.065, proud=0.004, split=None):
+        """Lamp with a deep reflector, a bulb and a clear lens. Needs a recess behind it."""
+        for sgn in (1, -1):
+            cz = (z0 + z1) / 2
+            cells = [(x0, x1)] if split is None else [(x0, split), (split, x1)]
+            for a, b in cells:
+                nu, nv = 18, 12
+                v, f = [], []
+                for j in range(nv + 1):
+                    for i in range(nu + 1):
+                        u, w = 2 * i / nu - 1, 2 * j / nv - 1
+                        d = depth * math.sqrt(max(0.0, (1 - abs(u) ** 5) * (1 - abs(w) ** 5))) * (1 - 0.30 * (u * u + w * w))
+                        v.append((sgn * ((a + b) / 2 + u * (b - a) / 2), 0.002 + max(d, 0), cz + w * (z1 - z0) / 2))
+                for j in range(nv):
+                    for i in range(nu):
+                        k = j * (nu + 1) + i
+                        f.append([k, k + 1, k + nu + 2, k + nu + 1])
+                self.add(self._attach(obj_from(v, f, "Reflector"), "nose"))
+                bulb = lathe([(0, 0.0005), (0.002, 0.012), (0.010, 0.017), (0.035, 0.017)], "Bulb", 16)
+                move(bulb, lambda x, y, z: (sgn * (a + b) / 2 + y, x + depth * 0.45, z + cz))
+                self.add(self._attach(bulb, "nose"))
+            lens = rect(x0, z0, x1, z1, 0.008)
+            if sgn < 0:
+                lens = [(-p, q) for p, q in lens]
+            self.add(self._attach(self._lens(lens, proud), "nose"))
+            self.add(self._attach(ring(lens, grow(lens, 0.006), "s", -proud - 0.001, 0.02, "Rubber"), "nose"))
+
+    def _lens(self, poly, proud):
+        return obj_from([(x, -proud, z) for x, z in poly], [list(range(len(poly)))], "HeadlightGlass")
+
+    def plate(self, string, x, z, s, front=True, w=0.26, h=0.0555):
+        """Swedish style plate. s is the outer face; use None to place it on the tail."""
+        frame = rect(-w - 0.006, z - h - 0.006, w + 0.006, z + h + 0.006, 0.008)
+        face = rect(-w, z - h, w, z + h, 0.006)
+        letters = text(string, 0.098, 0.0015, "Gap", 0.95)
+        move(letters, lambda a, b, c: (a, b, c + z))
+        parts = [prism(frame, "s", -0.002, 0.030, "Rubber"), prism(face, "s", -0.005, 0.004, "Plate")]
+        move(letters, lambda a, b, c: (a, b - 0.005, c))
+        for ob in (*parts, letters):
+            if front:
+                move(ob, lambda a, b, c: (-a, b + s, c))
+                self.add(ob)
+            else:
+                move(ob, lambda a, b, c: (a, b - 0.014, c))
+                self.add(self._attach(ob, "tail"))
+
+    def wipers(self, z0, length=0.46, where="nose"):
+        """Two parked wipers along the lower edge of the windscreen."""
+        for x in (-0.62, 0.02):
+            a = np.array([x, z0])
+            b = a + np.array([length, 0.035])
+            arm = ribbon([tuple(a), tuple(a + (b - a) * 0.5 + (0, 0.004)), tuple(a + (b - a) * 0.62)], 0.012)
+            blade = ribbon([tuple(a + (b - a) * 0.18 + (0, 0.012)), tuple((a + b) / 2 + (0, 0.014)), tuple(b + (0.05, 0.010))], 0.009)
+            self.end(arm, 0.022, -0.012, "BlackTrim", where)
+            self.end(blade, 0.014, 0.004, "Rubber", where)
+
+    def mirrors(self, s, z, mat, w=0.185, h=0.115, reach=0.15, arm=0.06):
+        """Door mirrors with real mirror glass facing back."""
+        for sgn in (-1, 1):
+            x0 = self.hw + arm - 0.045
+            shell = pillow(rpoly([(sgn * x0, z, .03), (sgn * (x0 + w), z + 0.012, .035), (sgn * (x0 + w - 0.01), z + h, .04), (sgn * x0, z + h - 0.008, .03)]), "s", s, s + 0.085, 0.028, mat, 4, both=True)
+            glass = prism(rpoly([(sgn * (x0 + 0.012), z + 0.012, .02), (sgn * (x0 + w - 0.014), z + 0.022, .025), (sgn * (x0 + w - 0.022), z + h - 0.012, .03), (sgn * (x0 + 0.012), z + h - 0.018, .02)]), "s", s + 0.080, s + 0.087, "Mirror")
+            lo, hi = sorted((sgn * (self.hw - 0.10), sgn * (x0 + 0.05)))
+            foot = pillow(rpoly([(s + 0.005, z - 0.012, .012), (s + 0.095, z - 0.012, .012), (s + 0.075, z + 0.045, .015), (s + 0.018, z + 0.045, .015)]), "x", lo, hi, 0.010, "BlackTrim", 2)
+            for ob in (shell, glass, foot):
+                self.add(ob)
 
     # cuts
     def gap_side(self, pts, w=0.007, depth=0.012):
@@ -482,6 +602,7 @@ class Car:
     def finish(self, unwarped=()):
         for c in self.cutters:
             boolean(self.body, c)
+        self._line_cabin()
         slice_mesh(self.body, self.body_step)
         for p in self.parts:
             slice_mesh(p, self.step)
@@ -493,18 +614,87 @@ class Car:
         self.nodes = [ob]
         return ob
 
-    def cabin_fittings(self, dash_s, seat_s, rear_s, floor=0.30, seat_h=0.27, wheel_z=0.86, half=0.60, eye_z=1.17):
+    def _line_cabin(self):
+        """Give the hollow inside a light roof lining and cloth door cards."""
+        me = self.body.data
+        names = [m.name for m in me.materials]
+        for m in ("Headliner", "DoorCard"):
+            me.materials.append(material(m))
+        for p in me.polygons:
+            if names[p.material_index] == "Interior":
+                if p.center.z > 1.02:
+                    p.material_index = len(names)
+                elif abs(p.normal.x) > 0.9:
+                    p.material_index = len(names) + 1
+
+    def cabin_fittings(self, dash_s, seat_s, rear_s, floor=0.30, seat_h=0.27, wheel_z=0.86, half=0.60, eye_z=1.17, mirror_at=None):
         """Dashboard, seats and the steering wheel. Left-hand drive."""
         out = []
         dash = rpoly([(dash_s - 0.30, 0.45), (dash_s - 0.02, 0.52, 0.05), (dash_s + 0.04, 0.84, 0.05), (dash_s - 0.30, 0.90)])
         out.append(pillow(dash, "x", -half - 0.03, half + 0.03, 0.015, "Interior", 2))
-        out.append(pillow(rect(dash_s - 0.1, 0.36, seat_s + 0.35, 0.52, 0.04), "x", -0.10, 0.10, 0.02, "Interior", 2))
+        out.append(pillow(rect(dash_s - 0.1, 0.30, seat_s + 0.35, floor + 0.20, 0.04), "x", -0.10, 0.10, 0.02, "Interior", 2))
+        face = dash_s + 0.045
+        # instrument binnacle with speedometer, rev counter and two small gauges
+        d = wheel_z - 0.86
+        hood = rpoly([(dash_s - 0.20, 0.80 + d), (face + 0.005, 0.80 + d), (face + 0.045, 0.945 + d, 0.02), (dash_s - 0.20, 0.930 + d, 0.04)])
+        out.append(pillow(hood, "x", -0.555, -0.165, 0.015, "Interior", 3))
+        panel = rect(-0.535, 0.815 + d, -0.185, 0.925 + d, 0.015)
+        out.append(prism(panel, "s", face, face + 0.043, "Gap"))
+        for cx, r, start in ((-0.430, 0.046, 0), (-0.290, 0.046, 1), (-0.360, 0.020, 0), (-0.505, 0.020, 1), (-0.215, 0.020, 1)):
+            cz = 0.870 + d + (0.018 if r < 0.03 and abs(cx + 0.36) < 0.01 else 0)
+            for k in range(11 if r > 0.03 else 5):
+                a = math.radians(225 - 270 * k / (10 if r > 0.03 else 4))
+                c, sn = math.cos(a), math.sin(a)
+                w = 0.0011
+                q = [(cx - c * r * 0.80 - sn * w, cz + sn * r * 0.80 - c * w), (cx - c * r - sn * w, cz + sn * r - c * w), (cx - c * r + sn * w, cz + sn * r + c * w), (cx - c * r * 0.80 + sn * w, cz + sn * r * 0.80 + c * w)]
+                q = [(2 * cx - x, z) for x, z in q]
+                out.append(prism(q, "s", face + 0.043, face + 0.0445, "Dial"))
+            a = math.radians(225)
+            c, sn = math.cos(a), math.sin(a)
+            out.append(prism([(cx - sn * 0.002, cz + c * 0.002), (cx + c * r * 0.85, cz + sn * r * 0.85), (cx + sn * 0.002, cz - c * 0.002)], "s", face + 0.0445, face + 0.047, "Needle"))
+        # centre stack: vents, radio, heater knobs
+        for x0 in (-0.115, 0.005, 0.42):
+            for k in range(5):
+                out.append(pillow(rect(x0, 0.745 + d + k * 0.013, x0 + 0.105, 0.751 + d + k * 0.013, 0.002), "s", face - 0.03, face + 0.006, 0.002, "BlackTrim", 1))
+        out.append(pillow(rect(-0.095, 0.655 + d, 0.095, 0.710 + d, 0.004), "s", face - 0.06, face - 0.002, 0.003, "BlackTrim", 1))
+        out.append(prism(rect(-0.045, 0.675 + d, 0.045, 0.698 + d, 0.002), "s", face - 0.01, face, "Dial"))
+        for x in (-0.075, 0.075):
+            out.append(pillow(circle(x, 0.683 + d, 0.010, 14), "s", face - 0.02, face + 0.010, 0.002, "Chrome", 1))
+        for x in (-0.06, 0.0, 0.06):
+            out.append(pillow(circle(x, 0.615 + d, 0.017, 18), "s", face - 0.06, face + 0.004, 0.003, "BlackTrim", 1))
+        out.append(pillow(rect(0.22, 0.58 + d, 0.58, 0.70 + d, 0.01), "s", face - 0.06, face - 0.008, 0.004, "Interior", 1))
+        # gear lever, handbrake, pedals
+        out.append(pillow(circle(0.0, seat_s - 0.27, 0.050, 20), "z", floor + 0.19, floor + 0.235, 0.02, "Rubber", 2))
+        out.append(prism(circle(0.0, seat_s - 0.27, 0.007, 10), "z", floor + 0.22, floor + 0.36, "Chrome"))
+        out.append(pillow(circle(0.0, seat_s - 0.27, 0.024, 18), "z", floor + 0.345, floor + 0.400, 0.018, "BlackTrim", 3))
+        out.append(pillow(rect(seat_s - 0.10, floor + 0.215, seat_s + 0.16, floor + 0.245, 0.012), "x", 0.055, 0.080, 0.010, "BlackTrim", 2))
+        for x, w in ((-0.27, 0.022), (-0.37, 0.032), (-0.47, 0.032)):
+            out.append(pillow(rect(x - w, floor + 0.10, x + w, floor + 0.17, 0.008), "s", dash_s - 0.10, dash_s - 0.085, 0.004, "Rubber", 1))
+        # rear-view mirror
+        if mirror_at:
+            ms, mz = mirror_at
+            out.append(pillow(rect(-0.115, mz - 0.030, 0.115, mz + 0.030, 0.018), "s", ms - 0.018, ms + 0.012, 0.008, "BlackTrim", 2))
+            out.append(prism(rect(-0.108, mz - 0.024, 0.108, mz + 0.024, 0.014), "s", ms + 0.011, ms + 0.0135, "Mirror"))
+            out.append(prism(rect(-0.008, mz, 0.008, mz + 0.07), "s", ms - 0.012, ms - 0.004, "BlackTrim"))
+        # seat belts on the B-pillar side
+        for x in (-0.625, 0.625):
+            out.append(prism(rect(seat_s + 0.30, floor + 0.10, seat_s + 0.345, 1.10), "x", x - 0.0015, x + 0.0015, "Seat"))
 
         def seat(x0, x1, s, head):
             base = rpoly([(s - 0.28, floor + 0.04, 0.03), (s + 0.26, floor + 0.02, 0.03), (s + 0.26, floor + seat_h - 0.05, 0.05), (s - 0.28, floor + seat_h, 0.06)])
             back = rpoly([(s + 0.14, floor + seat_h - 0.08, 0.04), (s + 0.27, floor + seat_h - 0.08, 0.04), (s + 0.46, floor + seat_h + 0.52, 0.05), (s + 0.35, floor + seat_h + 0.54, 0.05)])
             out.append(pillow(base, "x", x0, x1, 0.045, "Seat", 2))
             out.append(pillow(back, "x", x0, x1, 0.045, "Seat", 2))
+            for lo, hi in ([(x0 + 0.085, x1 - 0.085)] if head else [(x0 + 0.08, -0.05), (0.05, x1 - 0.08)]):
+                # pleats
+                for k in range(5):
+                    a = lo + (hi - lo) * k / 5
+                    b = lo + (hi - lo) * (k + 1) / 5 - 0.004
+                    pad = [(s + 0.115 + 0.19 * t, floor + seat_h + 0.02 + 0.44 * t) for t in (0, 1)]
+                    pl = rpoly([(pad[0][0] - 0.010, pad[0][1]), (pad[1][0] - 0.010, pad[1][1]), (pad[1][0] + 0.05, pad[1][1]), (pad[0][0] + 0.05, pad[0][1])])
+                    out.append(pillow(pl, "x", a, b, 0.012, "Seat", 2))
+                    bs = rpoly([(s - 0.24, floor + seat_h - 0.03), (s + 0.12, floor + seat_h - 0.075), (s + 0.12, floor + seat_h - 0.028), (s - 0.24, floor + seat_h + 0.014)])
+                    out.append(pillow(bs, "x", a, b, 0.012, "Seat", 2))
             for c in head:
                 hr = rpoly([(s + 0.37, floor + seat_h + 0.55, 0.03), (s + 0.46, floor + seat_h + 0.55, 0.03), (s + 0.49, floor + seat_h + 0.72, 0.03), (s + 0.41, floor + seat_h + 0.72, 0.03)])
                 out.append(pillow(hr, "x", c - 0.12, c + 0.12, 0.03, "Seat", 2))
@@ -546,13 +736,17 @@ class Car:
             ("WheelFL", -1, sp["front_overhang"], sp["track_front"]), ("WheelFR", 1, sp["front_overhang"], sp["track_front"]),
             ("WheelRL", -1, sp["front_overhang"] + sp["wheelbase"], sp["track_rear"]), ("WheelRR", 1, sp["front_overhang"] + sp["wheelbase"], sp["track_rear"])):
             h = width / 2
-            tyre = [(h * 0.80, rim), (h * 0.98, rim + 0.02), (h, (rim + radius) / 2), (h * 0.93, radius - 0.022), (h * 0.78, radius - 0.004), (h * 0.4, radius),
-                    (-h * 0.4, radius), (-h * 0.78, radius - 0.004), (-h * 0.93, radius - 0.022), (-h, (rim + radius) / 2), (-h * 0.98, rim + 0.02), (-h * 0.80, rim)]
-            parts = [lathe(tyre, "Tyre")]
-            barrel = [(h * 0.80, rim + 0.002), (h * 0.86, rim + 0.004), (h * 0.86, rim - 0.008), (h * 0.70, rim - 0.018), (-h * 0.8, rim - 0.022), (-h * 0.8, rim + 0.002)]
-            parts.append(lathe(barrel, "Rim"))
+            mid = (rim + radius) / 2
+            half = [(h * 0.80, rim), (h * 0.90, rim + 0.004), (h * 0.945, rim + 0.012), (h * 0.95, rim + 0.016), (h * 0.985, mid - 0.018), (h * 0.992, mid - 0.016), (h, mid),
+                    (h * 0.992, mid + 0.016), (h * 0.985, mid + 0.018), (h * 0.93, radius - 0.026), (h * 0.80, radius - 0.012), (h * 0.4, radius - 0.009)]
+            tyre = half + [(-a, b) for a, b in reversed(half)]
+            parts = [lathe(tyre, "Tyre", 64)]
+            barrel = [(h * 0.80, rim + 0.002), (h * 0.865, rim + 0.005), (h * 0.88, rim + 0.002), (h * 0.875, rim - 0.004), (h * 0.80, rim - 0.012), (h * 0.66, rim - 0.020), (-h * 0.8, rim - 0.024), (-h * 0.8, rim + 0.002)]
+            parts.append(lathe(barrel, "Rim", 64))
             parts.append(lathe([(-h * 0.2, 0.001), (-h * 0.2, rim - 0.019)], "Underbody"))
-            parts.append(lathe([(0.0, 0.05), (0.012, 0.05), (0.012, rim * 0.72), (0.0, rim * 0.72)], "Chrome", 40))
+            parts.append(lathe([(-0.010, 0.05), (0.012, 0.05), (0.012, rim * 0.76), (-0.010, rim * 0.76)], "BrakeDisc", 48))
+            parts.append(lathe([(0.012, 0.0005), (0.030, 0.0005), (0.030, 0.066), (0.012, 0.070)][1:], "BrakeDisc", 32))
+            parts += self._tread(radius, h)
             parts += build_rim(rim, h * 0.80)
             ob = join(parts, name)
             if sgn < 0:
@@ -565,6 +759,29 @@ class Car:
             smooth(ob, 38)
             ob.location = (sgn * track / 2, self.origin_s - s, radius)
             self.nodes.append(ob)
+
+    def _tread(self, radius, h, count=44):
+        """Gravel tyre blocks and shoulder lugs."""
+        verts, faces = [], []
+
+        def block(x0, x1, a0, a1, r0, r1, skew=0.0):
+            k = len(verts)
+            for r, inset in ((r0, 0.0), (r1, 0.0012)):
+                for x, a in ((x0 + inset, a0), (x1 - inset, a0 + skew), (x1 - inset, a1 + skew), (x0 + inset, a1)):
+                    verts.append((x, r * math.sin(a), r * math.cos(a)))
+            for f in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+                faces.append([k + i for i in f])
+        step = 2 * math.pi / count
+        top = radius
+        base = radius - 0.010
+        for i in range(count):
+            a = i * step
+            block(-h * 0.26, h * 0.26, a, a + step * 0.66, base, top, step * 0.35)
+            block(h * 0.32, h * 0.66, a + step * 0.3, a + step * 0.96, base, top - 0.001, step * 0.3)
+            block(-h * 0.66, -h * 0.32, a, a + step * 0.66, base, top - 0.001, step * 0.3)
+            block(h * 0.71, h * 0.97, a + step * 0.5, a + step * 1.08, base - 0.012, top - 0.007)
+            block(-h * 0.97, -h * 0.71, a + step * 0.5, a + step * 1.08, base - 0.012, top - 0.007)
+        return [obj_from(verts, faces, "Tyre")]
 
     def export(self, filename):
         root = bpy.data.objects.new(self.name, None)
@@ -608,5 +825,15 @@ def spokes(count, r0, r1, w0, w1, x0, x1, mat="Rim", depth=0.03, phase=0.0):
 
 def hub(r, x, mat="Rim", cap=0.028):
     parts = [lathe([(x - 0.04, r), (x - 0.006, r), (x, r - 0.006), (x, cap)], mat, 32)]
+    for i in range(5):
+        a = 2 * math.pi * (i + 0.5) / 5
+        q = (cap + r) / 2 + 0.002
+        parts.append(prism(circle(q * math.sin(a), q * math.cos(a), 0.0095, 6), "x", x - 0.02, x + 0.007, "Chrome"))
     parts.append(lathe([(x - 0.01, cap), (x + 0.006, cap), (x + 0.010, cap - 0.006), (x + 0.010, 0.0005)], "BlackTrim", 24))
     return parts
+
+
+def mud_flaps(car, wheels, x0=0.60, x1=0.80, z0=0.13, z1=0.36, back=0.385):
+    for s in wheels:
+        for sgn in (-1, 1):
+            car.add(pillow(rect(sgn * x0, z0, sgn * x1, z1, 0.012), "s", s + back, s + back + 0.006, 0.002, "Rubber", 1))

@@ -23,6 +23,11 @@ func _ready() -> void:
 
 	_button(box, "Fortsätt", func() -> void: resumed.emit())
 	_button(box, "Starta om", func() -> void: restarted.emit())
+	var cars := GameSettings.CARS.map(func(id: StringName) -> String: return GameSettings.car_spec(id).display_name)
+	_picker(box, "Bil", cars, GameSettings.CARS.find(GameSettings.car), _change_car)
+	_picker(box, "Grafik", Graphics.NAMES, GameSettings.graphics, func(level: int) -> void:
+		GameSettings.graphics = level
+		settings_changed.emit())
 	_slider(box, "Mjuk ratt runt mitten", GameSettings.steering_softness,
 		func(value: float) -> void: GameSettings.steering_softness = value)
 	_slider(box, "Vibration i ratten", GameSettings.vibration,
@@ -44,6 +49,30 @@ func _ready() -> void:
 	box.add_child(keys)
 	_button(box, "Ställ in ratten", _open_wheel_test)
 	_button(box, "Avsluta spelet", func() -> void: get_tree().quit())
+
+
+func _picker(parent: Node, text: String, names: Array, selected: int, action: Callable) -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 210
+	row.add_child(label)
+	var picker := OptionButton.new()
+	picker.focus_mode = FOCUS_NONE
+	picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	for item: String in names:
+		picker.add_item(item)
+	picker.selected = selected
+	picker.item_selected.connect(action)
+	row.add_child(picker)
+	parent.add_child(row)
+
+
+func _change_car(index: int) -> void:
+	GameSettings.car = GameSettings.CARS[index]
+	GameSettings.save()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _open_wheel_test() -> void:

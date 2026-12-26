@@ -5,6 +5,7 @@ extends Node3D
 const CAR_SCENE := preload("res://scenes/car.tscn")
 
 @export var stage_scene: PackedScene
+## Empty means the car chosen in the menu.
 @export var car_spec: CarSpec
 
 var stage: Stage
@@ -13,6 +14,7 @@ var camera: CarCamera
 
 var _menu: PauseMenu
 var _overlay := CanvasLayer.new()
+var _applied_graphics := -1
 
 
 func _ready() -> void:
@@ -25,7 +27,7 @@ func _ready() -> void:
 	add_child(stage)
 
 	car = CAR_SCENE.instantiate()
-	car.spec = car_spec
+	car.spec = car_spec if car_spec != null else GameSettings.car_spec(GameSettings.car)
 	car.stage = stage
 	car.process_mode = PROCESS_MODE_PAUSABLE
 	add_child(car)
@@ -35,11 +37,11 @@ func _ready() -> void:
 	input.process_mode = PROCESS_MODE_PAUSABLE
 	add_child(input)
 	for wheel in car.wheels:
-		var dust := WheelDust.new()
-		dust.car = car
-		dust.wheel = wheel
-		dust.process_mode = PROCESS_MODE_PAUSABLE
-		add_child(dust)
+		var spray := WheelSpray.new()
+		spray.car = car
+		spray.wheel = wheel
+		spray.process_mode = PROCESS_MODE_PAUSABLE
+		add_child(spray)
 
 	camera = CarCamera.new()
 	camera.car = car
@@ -107,3 +109,6 @@ func _set_menu(open: bool) -> void:
 func _apply_settings() -> void:
 	car.automatic = GameSettings.automatic
 	car.assist = GameSettings.assist
+	if _applied_graphics != GameSettings.graphics:
+		_applied_graphics = GameSettings.graphics
+		Graphics.apply(GameSettings.graphics, get_viewport(), stage)

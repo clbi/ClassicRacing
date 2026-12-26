@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/cars/volvo_740_turbo/volvo_740_turbo.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"volvo_740_turbo"
+display_name = "Volvo 740 Turbo"
+model = ExtResource("2")
+mass = 1316.0
+size = Vector3(1.75, 1.41, 4.785)
+wheelbase = 2.77
+track_front = 1.47
+track_rear = 1.46
+wheel_radius = 0.3075
+front_weight = 0.54
+torque_curve = PackedFloat32Array(60, 120, 150, 164, 167, 163, 150, 110)
+max_rpm = 6000.0
+turbo_gain = 0.45
+turbo_start_rpm = 1900.0
+turbo_full_rpm = 3200.0
+turbo_lag = 0.7
+gear_ratios = PackedFloat32Array(4.03, 2.16, 1.37, 1.0, 0.79)
+final_drive = 3.54
+drag_area = 0.82

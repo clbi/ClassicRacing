@@ -8,3 +8,5 @@ script = ExtResource("1")
 id = &"volvo_240"
 display_name = "Volvo 240"
 model = ExtResource("2")
+size = Vector3(1.71, 1.43, 4.785)
+wheel_radius = 0.307

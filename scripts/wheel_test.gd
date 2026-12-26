@@ -13,6 +13,7 @@ const CONTROLS := [
 	["paddle_down", "Vänster paddel", "Dra i vänster paddel och släpp."],
 	["stick_up", "Växelspak framåt", "För växelspaken framåt och släpp."],
 	["stick_down", "Växelspak bakåt", "För växelspaken bakåt och släpp."],
+	["handbrake", "Handbroms", "Tryck på den knapp på ratten som du vill ha som handbroms."],
 ]
 const ANALOG := ["steer_left", "steer_right", "throttle", "brake"]
 const NO_DEVICE := -1
@@ -164,6 +165,10 @@ func _shift(button: int) -> void:
 			return
 
 
+func _drive() -> void:
+	get_tree().change_scene_to_file("res://scenes/drive.tscn")
+
+
 func _vibrate(weak: float, strong: float) -> void:
 	Input.start_joy_vibration(device, weak, strong, 1.0)
 
@@ -171,6 +176,7 @@ func _vibrate(weak: float, strong: float) -> void:
 func _finish(felt_vibration: bool) -> void:
 	vibration = "känns" if felt_vibration else "känns inte"
 	phase = Phase.DONE
+	WheelBindings.new(Input.get_joy_guid(device), bindings).save()
 	report = WheelReport.build({
 		"version": ProjectSettings.get_setting("application/config/version"),
 		"name": Input.get_joy_name(device),
@@ -193,6 +199,7 @@ func _show_phase() -> void:
 			_heading.text = "Ingen ratt hittad"
 			_instruction.text = "Koppla in ratten i datorn."
 			_hint.text = "Sitter den redan i? Dra ur kabeln, vänta några sekunder och sätt i den igen."
+			_add_action("Kör med tangentbordet", _drive)
 		Phase.WAKE:
 			_heading.text = "Väck ratten"
 			_instruction.text = "Vrid ratten åt båda hållen och trampa på båda pedalerna. Släpp sedan allt."
@@ -218,6 +225,7 @@ func _show_phase() -> void:
 			_hint.text = "Du kan fortsätta leka med ratten här och se att allt följer med."
 			_add_action("Kopiera resultatet", func() -> void: DisplayServer.clipboard_set(report))
 			_add_action("Testa igen", start_detection)
+			_add_action("Kör bilen", _drive)
 	_refresh_live()
 
 

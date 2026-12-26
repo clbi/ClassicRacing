@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Surface" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage/surface.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sound = &"grass"
+grip = 0.5
+peak_slip_angle = 0.26
+rolling_resistance = 0.09
+roughness = 0.03
+dust = 0.2
+dust_color = Color(0.35, 0.33, 0.22, 1)

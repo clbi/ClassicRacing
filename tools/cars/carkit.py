@@ -26,10 +26,11 @@ MATERIALS = {
     "Chrome": ((0.78, 0.78, 0.8), 1.0, 0.18, 1.0, 0),
     "Glass": ((0.03, 0.045, 0.05), 0.0, 0.05, 0.28, 0),
     "HeadlightGlass": ((0.9, 0.93, 0.95), 0.0, 0.05, 0.22, 0),
-    "BrakeLight": ((0.5, 0.008, 0.008), 0.0, 0.18, 1.0, 0),
+    "BrakeLight": ((0.52, 0.006, 0.008), 0.0, 0.12, 1.0, 0),
+    "RedReflector": ((0.40, 0.006, 0.008), 0.0, 0.15, 1.0, 0),
     "ReverseLight": ((0.8, 0.8, 0.78), 0.0, 0.2, 1.0, 0),
     "ClearLens": ((0.8, 0.8, 0.78), 0.0, 0.2, 1.0, 0),
-    "Indicator": ((0.80, 0.16, 0.005), 0.0, 0.2, 1.0, 0),
+    "Indicator": ((0.85, 0.20, 0.008), 0.0, 0.12, 1.0, 0),
     "Interior": ((0.045, 0.043, 0.042), 0.0, 0.85, 1.0, 0),
     "Seat": ((0.10, 0.09, 0.085), 0.0, 0.95, 1.0, 0),
     "Underbody": ((0.015, 0.015, 0.016), 0.0, 0.95, 1.0, 0),
@@ -220,13 +221,14 @@ def ring(inner, outer, axis, lo, hi, mat):
     return obj_from(v, faces, mat)
 
 
-def text(string, size, depth, mat, squeeze=1.0):
+def text(string, size, depth, mat, squeeze=1.0, extrude=0.0):
     """Raised letters facing -s, centred on the origin."""
     cu = bpy.data.curves.new("text", "FONT")
     cu.body = string
     cu.size = size
     cu.align_x, cu.align_y = "CENTER", "CENTER"
     cu.resolution_u = 2
+    cu.extrude = extrude
     ob = bpy.data.objects.new("text", cu)
     bpy.context.scene.collection.objects.link(ob)
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
@@ -236,6 +238,8 @@ def text(string, size, depth, mat, squeeze=1.0):
     me.materials.clear()
     me.materials.append(material(mat))
     move(out, lambda x, y, z: (x * squeeze, z - depth, y))
+    if extrude:
+        reverse(out)
     return out
 
 
@@ -248,6 +252,15 @@ def join(objs, name=None):
     if name:
         base.name = base.data.name = name
     return base
+
+
+def reverse(ob):
+    """Turn the faces round again after a mirroring move."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(ob.data)
+    bm.free()
 
 
 def boolean(ob, cutter, op="DIFFERENCE"):
@@ -396,6 +409,7 @@ class Car:
             move(ob, lambda x, s, z: (x, s + self.nose(z), z))
         elif where == "tail":
             move(ob, lambda x, s, z: (x, self.tail(z) - s, z))
+            reverse(ob)  # or the boolean solver takes the cutter for a hole
         elif where == "top":
             move(ob, lambda x, s, z: (x, s, z + self.top(s)))
         return ob
@@ -489,8 +503,56 @@ class Car:
                 move(ob, lambda a, b, c: (-a, b + s, c))
                 self.add(ob)
             else:
-                move(ob, lambda a, b, c: (a, b - 0.014, c))
+                move(ob, lambda a, b, c: (a, b + 0.001, c))
                 self.add(self._attach(ob, "tail"))
+
+    def tail_lamp(self, x0, z0, x1, z1, cells, corner=0.014, wrap=0.13, housing=True):
+        """One lamp unit per side, sunk into the tail. Cells are (x0, z0, x1, z1, material) that share edges.
+
+        A unit whose x1 is the body half width wraps round the corner and follows the car's side.
+        """
+        wraps = x1 > self.hw - 0.01
+        if housing:
+            edge = 0.05 if wraps else 0.004
+            outline = [(x0 - 0.004, z0 - 0.004, corner), (x1 + edge, z0 - 0.004), (x1 + edge, z1 + 0.004), (x0 - 0.004, z1 + 0.004, corner)]
+            for sgn in (1, -1):
+                self.recess(rpoly([(sgn * p[0], *p[1:]) for p in outline][::sgn]), wrap if wraps else 0.03, "BlackTrim", "tail")
+        for a, b, c, d, mat in cells:
+            seam = 0.0013  # half the dark line between two cells
+            left, right = a == x0, c == x1
+            a2, c2 = a + (0 if left else seam), c - (0 if right else seam)
+            b2, d2 = b + (0 if b == z0 else seam), d - (0 if d == z1 else seam)
+            r = lambda on, end: corner if on and end else 0.0015
+            keep = lambda end: 0.0015 if wraps else (corner if end else 0.0015)
+            poly = rpoly([(a2, b2, r(left, b == z0)), (c2, b2, keep(right and b == z0)), (c2, d2, keep(right and d == z1)), (a2, d2, r(left, d == z1))])
+            round_side = [0.016 if wraps and right and x > c2 - 0.003 else 0.0012 for x, _ in poly]
+            self.end(poly, 0.003, wrap - 0.002 if wraps and right else 0.024, mat, "tail", r=round_side, mirror=True)
+
+    def plate_lamp(self, z, half=0.115):
+        self.end(rect(-half, z - 0.009, half, z + 0.009, 0.004), 0.016, 0.0, "BlackTrim", "tail", r=0.004)
+
+    def badge(self, string, x, z, size=0.050, squeeze=1.0):
+        """Chrome letters on the tail. Negative x is the left edge of the text, positive x the right edge."""
+        ob = text(string, size, 0.0020, "Chrome", squeeze, extrude=0.0025)
+        edge = [v.co.x for v in ob.data.vertices]
+        dx = x - (min(edge) if x < 0 else max(edge))
+        move(ob, lambda a, b, c: (a + dx, b, c + z))
+        self.add(self._attach(ob, "tail"))
+
+    def lock(self, x, z):
+        """Boot lock with a keyhole."""
+        self.end(circle(x, z, 0.0155, 20), 0.002, 0.01, "BlackTrim", "tail")
+        self.end(circle(x, z, 0.0125, 20), 0.004, 0.01, "Chrome", "tail", r=0.002)
+        self.end(rect(x - 0.0012, z - 0.006, x + 0.0012, z + 0.006), 0.0045, 0.0, "Gap", "tail")
+
+    def exhaust(self, x, z, r, s0, s1):
+        """Open tailpipe that ends at s1. Give the result to finish()."""
+        wall = r - 0.003
+        pipe = lathe([(s0, r), (s1 - 0.002, r), (s1, r - 0.0015), (s1 - 0.002, wall), (s1 - 0.030, wall)], "Chrome", 28)
+        soot = lathe([(s1 - 0.030, wall), (s1 - 0.200, wall), (s1 - 0.200, 0.0005)], "Gap", 28)
+        for ob in (pipe, soot):
+            move(ob, lambda a, b, c: (x - b, a, z + c))
+        return [pipe, soot]
 
     def wipers(self, z0, length=0.46, where="nose"):
         """Two parked wipers along the lower edge of the windscreen."""
@@ -592,12 +654,7 @@ class Car:
     # output
     def _place(self, ob):
         move(ob, lambda x, s, z: (x, self.origin_s - s, z))
-        # mirroring s flips the winding
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        bmesh.ops.reverse_faces(bm, faces=bm.faces)
-        bm.to_mesh(ob.data)
-        bm.free()
+        reverse(ob)
 
     def finish(self, unwarped=()):
         for c in self.cutters:

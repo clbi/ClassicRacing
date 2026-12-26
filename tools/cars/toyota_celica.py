@@ -102,17 +102,25 @@ def build(out):
     car.side(rect(2.430, 0.745, 2.610, 0.785, 0.014), 0.012, 0.0, "BlackTrim", 0.006)
 
     # tail: full-width lamp band
-    car.end(rect(-hw - 0.002, 0.655, hw + 0.002, 0.805, 0.015), 0.005, 0.14, "BlackTrim", "tail")
-
-    def lamp(x0, z0, x1, z1, mat):
-        car.end(rect(x0, z0, x1, z1, 0.004), 0.012, 0.13 if x1 > hw else 0.0, mat, "tail", r=0.005, mirror=True)
-    lamp(0.330, 0.735, hw + 0.006, 0.797, "BrakeLight")
-    lamp(0.640, 0.664, hw + 0.006, 0.727, "Indicator")
-    lamp(0.500, 0.664, 0.632, 0.727, "ReverseLight")
-    lamp(0.330, 0.664, 0.492, 0.727, "BrakeLight")
+    car.recess(rect(-hw - 0.05, 0.658, hw + 0.05, 0.806, 0.010), 0.010, "BlackTrim", "tail")
+    a, b, c, bottom, mid, top = 0.330, 0.480, 0.620, 0.664, 0.728, 0.800
+    car.tail_lamp(a, bottom, hw, top, [
+        (a, mid, hw, top, "BrakeLight"), (c, bottom, hw, mid, "Indicator"),
+        (b, bottom, c, mid, "ReverseLight"), (a, bottom, b, mid, "BrakeLight")], corner=0.026)
     car.plate("TYV 185", 0, 0.728, 0, front=False)
+    car.badge("CELICA", -0.700, 0.602, 0.046)
+    car.badge("GT-FOUR", 0.700, 0.602, 0.046)
+    # three ovals
+    for z, a, b in ((0.602, 0.033, 0.022), (0.602, 0.010, 0.020), (0.612, 0.021, 0.009)):
+        oval = [(a * math.cos(t), z + b * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 32, False)]
+        car.end_ring(oval, 0.0045, 0.005, 0.01, "Chrome", "tail")
+    car.lock(0.180, 0.602)
     car.gap_side([(4.03, 0.560), (4.45, 0.560)])
     car.gap_end([(0.86, 0.560), (0.0, 0.560)], "tail")
+    # bumper: rubber strip, reflectors and a dark lower edge
+    car.recess(rect(-hw - 0.05, 0.462, hw + 0.05, 0.486), 0.010, "BlackTrim", "tail")
+    car.end(rect(0.560, 0.392, 0.760, 0.424, 0.008), 0.005, 0.01, "RedReflector", "tail", r=0.003, mirror=True)
+    car.recess(rpoly([(-0.640, 0.180), (0.640, 0.180), (0.600, 0.318, 0.03), (-0.600, 0.318, 0.03)]), 0.030, "BlackTrim", "tail")
 
     # rear wing on three feet
     wing = rpoly([(4.060, 0.980, .012), (4.120, 1.002, .03), (4.340, 0.995, .012), (4.330, 0.975, .008), (4.100, 0.962, .02)])
@@ -121,8 +129,8 @@ def build(out):
         car.add(prism(rpoly([(4.080, 0.880), (4.300, 0.850), (4.310, 0.982), (4.120, 0.985)]), "x", x - 0.025, x + 0.025, "Paint"))
 
     fittings = car.cabin_fittings(1.76, 2.18, 2.85, floor=0.25, seat_h=0.25, wheel_z=0.80, half=0.58, eye_z=1.085, mirror_at=(2.08, 1.155))
-    ex = prism(circle(-0.50, 0.25, 0.034, 20), "s", 4.10, 4.40, "Chrome")
-    car.finish([*fittings, ex])
+    ex = car.exhaust(-0.50, 0.25, 0.034, 4.10, 4.40)
+    car.finish([*fittings, *ex])
     car.steering_wheel()
 
     def rim(r, x):

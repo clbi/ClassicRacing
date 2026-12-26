@@ -5,6 +5,7 @@ extends Node3D
 const CAR_SCENE := preload("res://scenes/car.tscn")
 
 @export var stage_scene: PackedScene
+## Empty means the car chosen in the menu.
 @export var car_spec: CarSpec
 
 var stage: Stage
@@ -25,7 +26,7 @@ func _ready() -> void:
 	add_child(stage)
 
 	car = CAR_SCENE.instantiate()
-	car.spec = car_spec
+	car.spec = car_spec if car_spec != null else GameSettings.car_spec(GameSettings.car)
 	car.stage = stage
 	car.process_mode = PROCESS_MODE_PAUSABLE
 	add_child(car)

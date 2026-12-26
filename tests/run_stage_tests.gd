@@ -2,8 +2,9 @@ extends SceneTree
 ## Run with: godot --headless --path . --fixed-fps 120 --script res://tests/run_stage_tests.gd
 ##
 ## Ends with a simple robot that drives the whole stage in the real game.
+## Add "-- saab_900_turbo" to let it drive another car than the Volvo 240.
 
-const TIMES_PATH := "user://test_tider.cfg"
+var _times_path := "user://test_tider_%d.cfg" % OS.get_process_id()
 const GIVE_UP_AFTER := 400.0
 
 var _failures := 0
@@ -15,6 +16,7 @@ func _initialize() -> void:
 	_test_clock()
 	_test_best_times()
 	await _test_stage()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_times_path))
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures else 0)
 
@@ -74,24 +76,26 @@ func _test_clock() -> void:
 
 
 func _test_best_times() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TIMES_PATH))
-	var best := BestTimes.new(TIMES_PATH)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_times_path))
+	var best := BestTimes.new(_times_path)
 	check("no time at first", best.get_best("a", "volvo").is_empty())
 	check("first time is best", best.submit("a", "volvo", [10.0, 20.0]))
 	check("slower is not best", not best.submit("a", "volvo", [9.0, 21.0]))
 	check("each car has its own time", best.get_best("a", "saab").is_empty())
 	check("faster is best", best.submit("a", "volvo", [11.0, 19.0]))
-	check("remembered next session", BestTimes.new(TIMES_PATH).get_best("a", "volvo") == [11.0, 19.0])
+	check("remembered next session", BestTimes.new(_times_path).get_best("a", "volvo") == [11.0, 19.0])
 
 
 func _test_stage() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TIMES_PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_times_path))
 	var drive: Drive = load("res://scenes/drive.tscn").instantiate()
+	var arguments := OS.get_cmdline_user_args()
+	drive.car_spec = GameSettings.car_spec(&"volvo_240" if arguments.is_empty() else StringName(arguments[0]))
 	drive.stage_scene = load("res://scenes/stages/skogsvagen.tscn")
 	root.add_child(drive)
 	await process_frame
 	var stage: RallyStage = drive.stage
-	stage.best_times = BestTimes.new(TIMES_PATH)
+	stage.best_times = BestTimes.new(_times_path)
 	await physics_frame
 	_test_ground(stage)
 	await _drive_to_the_finish(drive, stage)
@@ -148,13 +152,13 @@ func _drive_to_the_finish(drive: Drive, stage: RallyStage) -> void:
 			drive.recover()
 	var clock := stage.clock
 	check("robot reaches the finish", clock.state == StageClock.State.FINISHED)
-	print("robot: %s, splits %s, top speed %d km/h, %d resets" % [
-		StageClock.format(clock.time), clock.times, top_speed * 3.6, resets
+	print("robot in %s: %s, splits %s, top speed %d km/h, %d resets" % [
+		car.spec.display_name, StageClock.format(clock.time), clock.times, top_speed * 3.6, resets
 	])
 	check("robot stays on the road", resets == 0)
 	check("both splits and the finish", clock.times.size() == 3)
 	check("time matches the clock on the wall", absf(waited - StageClock.COUNTDOWN - clock.time) < 0.2)
-	check("best time saved", stage.best_times.get_best(Skogsvagen.ID, "volvo_240") == clock.times)
+	check("best time saved", stage.best_times.get_best(Skogsvagen.ID, car.spec.id) == clock.times)
 
 
 func _steer_robot(car: Car, stage: RallyStage) -> void:

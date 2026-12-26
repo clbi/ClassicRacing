@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/car/car_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/cars/saab_900_turbo/saab_900_turbo.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"saab_900_turbo"
+display_name = "Saab 900 Turbo"
+model = ExtResource("2")
+mass = 1255.0
+size = Vector3(1.695, 1.41, 4.687)
+wheelbase = 2.517
+track_front = 1.43
+track_rear = 1.44
+wheel_radius = 0.3075
+front_weight = 0.6
+anti_roll_front = 5000.0
+anti_roll_rear = 9000.0
+torque_curve = PackedFloat32Array(50, 100, 135, 160, 165, 160, 146, 110)
+max_rpm = 6000.0
+turbo_gain = 0.65
+turbo_start_rpm = 1800.0
+turbo_full_rpm = 3000.0
+turbo_lag = 1.0
+gear_ratios = PackedFloat32Array(3.6, 2.05, 1.38, 1.03, 0.83)
+reverse_ratio = 3.7
+final_drive = 3.78
+front_drive = 1.0
+differential_lock = 60.0
+brake_front = 0.66
+drag_area = 0.75

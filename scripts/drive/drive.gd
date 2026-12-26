@@ -14,6 +14,7 @@ var camera: CarCamera
 
 var _menu: PauseMenu
 var _overlay := CanvasLayer.new()
+var _applied_graphics := -1
 
 
 func _ready() -> void:
@@ -36,11 +37,11 @@ func _ready() -> void:
 	input.process_mode = PROCESS_MODE_PAUSABLE
 	add_child(input)
 	for wheel in car.wheels:
-		var dust := WheelDust.new()
-		dust.car = car
-		dust.wheel = wheel
-		dust.process_mode = PROCESS_MODE_PAUSABLE
-		add_child(dust)
+		var spray := WheelSpray.new()
+		spray.car = car
+		spray.wheel = wheel
+		spray.process_mode = PROCESS_MODE_PAUSABLE
+		add_child(spray)
 
 	camera = CarCamera.new()
 	camera.car = car
@@ -108,3 +109,6 @@ func _set_menu(open: bool) -> void:
 func _apply_settings() -> void:
 	car.automatic = GameSettings.automatic
 	car.assist = GameSettings.assist
+	if _applied_graphics != GameSettings.graphics:
+		_applied_graphics = GameSettings.graphics
+		Graphics.apply(GameSettings.graphics, get_viewport(), stage)

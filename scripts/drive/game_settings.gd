@@ -14,6 +14,8 @@ static var assist := 0.5
 static var automatic := true
 static var cockpit_camera := false
 static var car := CARS[0]
+## See Graphics.
+static var graphics := Graphics.HIGH
 
 
 static func load_saved() -> void:
@@ -25,6 +27,7 @@ static func load_saved() -> void:
 	assist = file.get_value("driving", "assist", assist)
 	automatic = file.get_value("driving", "automatic", automatic)
 	cockpit_camera = file.get_value("driving", "cockpit_camera", cockpit_camera)
+	graphics = file.get_value("graphics", "level", graphics)
 	var saved: StringName = file.get_value("driving", "car", car)
 	if saved in CARS:
 		car = saved
@@ -38,6 +41,7 @@ static func save() -> void:
 	file.set_value("driving", "automatic", automatic)
 	file.set_value("driving", "cockpit_camera", cockpit_camera)
 	file.set_value("driving", "car", car)
+	file.set_value("graphics", "level", graphics)
 	file.save(PATH)
 
 

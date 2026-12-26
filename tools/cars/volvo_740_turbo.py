@@ -44,8 +44,12 @@ def build(out):
         return rpoly([(c - 0.365, 0.10), (c - 0.365, 0.36, 0.10), (c - 0.29, 0.60, 0.12), (c - 0.15, 0.675, 0.12), (c + 0.15, 0.675, 0.12), (c + 0.29, 0.60, 0.12), (c + 0.365, 0.36, 0.10), (c + 0.365, 0.10)])
 
     car.shell(radius, cabin, [front_win, rear_win], [arch(F), arch(R)])
-    car.opening(rpoly([(-0.82, 0.985, 0.04), (0.82, 0.985, 0.04), (0.805, 1.328, 0.06), (-0.805, 1.328, 0.06)]), 1.2, 2.17)
-    car.opening(rpoly([(-0.80, 1.038, 0.04), (0.80, 1.038, 0.04), (0.79, 1.345, 0.05), (-0.79, 1.345, 0.05)]), 3.48, 3.95)
+    screen = rpoly([(-0.82, 0.985, 0.04), (0.82, 0.985, 0.04), (0.805, 1.328, 0.06), (-0.805, 1.328, 0.06)])
+    car.opening(screen, 1.2, 2.17)
+    car.end_ring(screen, 0.016, 0.004, 0.02, "Rubber", "nose")
+    back = rpoly([(-0.80, 1.038, 0.04), (0.80, 1.038, 0.04), (0.79, 1.345, 0.05), (-0.79, 1.345, 0.05)])
+    car.opening(back, 3.48, 3.95)
+    car.end_ring(back, 0.016, 0.004, 0.02, "Rubber", "tail")
     car.roof_glass(1.50, 2.05, 0.828)
     car.roof_glass(3.575, 3.87, 0.815)
     for w in (front_win, rear_win):
@@ -65,17 +69,17 @@ def build(out):
     car.gap_end([(0.80, 0.975), (0.80, 0.640, 0.02), (0.0, 0.640)], "tail")
 
     # nose
-    car.end(rect(-0.865, 0.592, 0.865, 0.762, 0.01), 0.003, 0.02, "BlackTrim")
-    car.end(rect(-0.310, 0.592, 0.310, 0.774, 0.012), 0.020, 0.02, "Chrome", r=0.006)
-    car.end(rect(-0.296, 0.606, 0.296, 0.760, 0.008), 0.022, 0.0, "BlackTrim")
-    for i in range(-8, 9):
-        car.end(rect(i * 0.034 - 0.0025, 0.608, i * 0.034 + 0.0025, 0.758), 0.025, 0.0, "Gap")
-    for i in range(1, 5):
-        car.end(rect(-0.294, 0.606 + i * 0.031 - 0.0025, 0.294, 0.606 + i * 0.031 + 0.0025), 0.025, 0.0, "Gap")
-    car.end([(-0.296, 0.746), (-0.274, 0.760), (0.296, 0.620), (0.274, 0.606)], 0.030, 0.0, "Chrome")
-    car.end(circle(0, 0.683, 0.036, 28), 0.034, 0.0, "Chrome", r=0.004)
-    car.end(circle(0, 0.683, 0.025, 28), 0.036, 0.0, "BlackTrim")
-    car.end(rect(0.325, 0.600, 0.700, 0.758, 0.008), 0.016, 0.0, "HeadlightGlass", r=0.006, mirror=True)
+    car.recess(rect(-0.706, 0.596, 0.706, 0.762, 0.008), 0.080)
+    grille = rect(-0.296, 0.606, 0.296, 0.760, 0.008)
+    car.end_ring(grille, 0.013, 0.018, 0.03, "Chrome")
+    for i in range(-10, 11):
+        car.end(rect(i * 0.0275 - 0.0022, 0.608, i * 0.0275 + 0.0022, 0.758), 0.006, 0.030, "BlackTrim")
+    for i in range(1, 6):
+        car.end(rect(-0.294, 0.606 + i * 0.0257 - 0.002, 0.294, 0.606 + i * 0.0257 + 0.002), 0.006, 0.030, "BlackTrim")
+    car.end([(-0.296, 0.746), (-0.274, 0.760), (0.296, 0.620), (0.274, 0.606)], 0.018, 0.0, "Chrome")
+    car.end(circle(0, 0.683, 0.036, 28), 0.026, 0.0, "Chrome", r=0.004)
+    car.end(circle(0, 0.683, 0.025, 28), 0.028, 0.0, "BlackTrim")
+    car.headlamp(0.322, 0.603, 0.698, 0.756)
     car.end(rect(0.712, 0.600, hw + 0.006, 0.758, 0.006), 0.014, 0.11, "Indicator", r=0.006, mirror=True)
 
     car.bumper(True, 0.375, 0.572, 0.50, corner=0.06, out=0.016, strip=(0.532, 0.542, "Chrome"))
@@ -85,15 +89,16 @@ def build(out):
     for sgn in (-1, 1):
         car.add(pillow(rect(sgn * 0.56 - 0.085, 0.250, sgn * 0.56 + 0.085, 0.330, 0.01), "s", 0.040, 0.12, 0.006, "HeadlightGlass", 1))
     car.add(prism(rect(-0.36, 0.250, 0.36, 0.330, 0.01), "s", 0.050, 0.12, "Gap"))
-    car.add(prism(rect(-0.26, 0.405, 0.26, 0.515, 0.006), "s", -0.004, 0.02, "Plate"))
+    car.plate("VLV 740", 0, 0.450, -0.002)
+    mud_flaps(car, (F, R))
+    car.wipers(1.000)
+    car.mirrors(1.76, 0.955, "Paint")
 
     for a, b in ((1.275, 1.545), (1.560, 2.526), (2.554, 3.205)):
         car.side(rect(a, 0.455, b, 0.530, 0.008), 0.016, 0.01, "BlackTrim", 0.007)
         car.side(rect(a + 0.004, 0.498, b - 0.004, 0.506), 0.019, 0.0, "Chrome")
     for s in (2.370, 3.380):
         car.side(rect(s - 0.095, 0.800, s + 0.095, 0.848, 0.010), 0.014, 0.0, "BlackTrim", 0.006)
-    car.side(rpoly([(1.730, 0.945, .02), (1.840, 0.945, .02), (1.830, 1.060, .03), (1.755, 1.060, .03)]), 0.165, -0.035, "Paint", 0.02)
-    car.side(rect(1.750, 0.940, 1.815, 0.970), 0.07, 0.03, "BlackTrim")
 
     # tail: tall rectangular lamp clusters
     car.end(rect(0.500, 0.640, hw + 0.002, 0.868, 0.010), 0.006, 0.07, "BlackTrim", "tail", mirror=True)
@@ -105,9 +110,9 @@ def build(out):
     lamp(0.508, 0.760, 0.677, 0.860, "BrakeLight")
     lamp(0.508, 0.704, 0.677, 0.752, "ReverseLight")
     lamp(0.508, 0.648, 0.677, 0.696, "BrakeLight")
-    car.end(rect(-0.26, 0.690, 0.26, 0.803, 0.006), 0.010, 0.0, "Plate", "tail")
+    car.plate("VLV 740", 0, 0.747, 0, front=False)
 
-    fittings = car.cabin_fittings(1.73, 2.24, 3.12)
+    fittings = car.cabin_fittings(1.73, 2.24, 3.12, mirror_at=(2.05, 1.265))
     ex = prism(circle(0.52, 0.27, 0.030, 20), "s", 4.45, 4.75, "Chrome")
     car.finish([*fittings, ex])
     car.steering_wheel()

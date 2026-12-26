@@ -28,6 +28,7 @@ MATERIALS = {
     "HeadlightGlass": ((0.9, 0.93, 0.95), 0.0, 0.05, 0.22, 0),
     "BrakeLight": ((0.5, 0.008, 0.008), 0.0, 0.18, 1.0, 0),
     "ReverseLight": ((0.8, 0.8, 0.78), 0.0, 0.2, 1.0, 0),
+    "ClearLens": ((0.8, 0.8, 0.78), 0.0, 0.2, 1.0, 0),
     "Indicator": ((0.80, 0.16, 0.005), 0.0, 0.2, 1.0, 0),
     "Interior": ((0.045, 0.043, 0.042), 0.0, 0.85, 1.0, 0),
     "Seat": ((0.10, 0.09, 0.085), 0.0, 0.95, 1.0, 0),
@@ -252,10 +253,9 @@ def join(objs, name=None):
 def boolean(ob, cutter, op="DIFFERENCE"):
     m = ob.modifiers.new("b", "BOOLEAN")
     m.operation = op
-    m.solver = "EXACT"
+    m.solver = "MANIFOLD"
     m.object = cutter
     m.material_mode = "TRANSFER"
-    m.use_self = True
     with bpy.context.temp_override(object=ob, active_object=ob):
         bpy.ops.object.modifier_apply(modifier=m.name)
     bpy.data.objects.remove(cutter)
@@ -578,7 +578,7 @@ class Car:
 
     def frame(self, poly, w, out, mat, inn=0.004):
         """Trim ring around a window, on the body sides."""
-        a, b = grow(poly, 0.001), grow(poly, w)
+        a, b = grow(poly, -0.003), grow(poly, w)  # covers the cut edge of the body
         n = len(a)
         for sgn in (-1, 1):
             x0, x1 = sgn * (self.hw - inn), sgn * (self.hw + out)

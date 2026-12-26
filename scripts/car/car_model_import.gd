@@ -23,6 +23,7 @@ const DETAIL := {
 	"HeadlightGlass": ["lamp_lens_normal.png", 14.0, 0.55],
 	"BrakeLight": ["tail_lens_normal.png", 10.0, 0.22],
 	"ReverseLight": ["tail_lens_normal.png", 10.0, 0.22],
+	"ClearLens": ["tail_lens_normal.png", 10.0, 0.22],
 	"Indicator": ["tail_lens_normal.png", 10.0, 0.22],
 	"Interior": ["grain_normal.png", 9.0, 0.35],
 	"Seat": ["cloth_normal.png", 9.0, 0.35],
@@ -82,7 +83,7 @@ func _build(original: StandardMaterial3D, id: String, half_wheelbase: float, on_
 		material.normal_scale = detail[2]
 		material.uv1_triplanar = true
 		material.uv1_scale = Vector3.ONE * detail[1]
-	if id in ["BrakeLight", "ReverseLight", "Indicator"]:
+	if id in ["BrakeLight", "ReverseLight", "ClearLens", "Indicator"]:
 		material.clearcoat_enabled = true
 		material.clearcoat_roughness = 0.05
 	return material

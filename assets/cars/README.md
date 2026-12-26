@@ -18,7 +18,7 @@ En enhet är en meter, framåt är -Z, uppåt +Y och +X är bilens högra sida. 
 | `SteeringWheel` | Ratt, vrids runt lokala Z som pekar mot föraren |
 | `DriverEye` | Tom nod där förarens ögon är |
 
-Material som kan ändras från kod: `Paint`, `Glass`, `HeadlightGlass`, `BrakeLight`, `ReverseLight`, `Indicator`.
+Material som kan ändras från kod: `Paint`, `Glass`, `HeadlightGlass`, `BrakeLight`, `ReverseLight`, `Indicator`. De vita lamporna fram heter `ClearLens`, så att de inte tänds med backljusen.
 
 ## Material i spelet
 
@@ -41,4 +41,4 @@ Måtten är i meter. Hjulens z är avståndet från origo till fram- och bakaxel
 | `volvo_740_turbo` | 2,770 | 1,47 | 1,46 | 0,3075 | ∓1,3850 | 4,785 | 1,75 | 1,41 |
 | `toyota_celica` | 2,525 | 1,51 | 1,51 | 0,310 | ∓1,2625 | 4,410 | 1,745 | 1,30 |
 
-Bredden är karossens, utan backspeglar. Celican är GT-Four av typen ST185. Hjulbas, spårvidd och yttermått kommer från publicerade data. Överhäng och övriga former är uppskattade. Registreringsskyltarna är påhittade.
+Bredden är karossens, utan backspeglar. Celican är GT-Four av typen ST185. Hjulbas, spårvidd och yttermått kommer från publicerade data. Överhäng och övriga former är uppskattade efter foton. Registreringsskyltarna är påhittade.

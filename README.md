@@ -2,7 +2,7 @@
 
 Ett rallyspel för Windows med klassiska bilar från 80- och 90-talet, gjort för att köras med ratt. Planen finns i [ärende 1](https://github.com/clbi/ClassicRacing/issues/1).
 
-Just nu går det att köra en bil på en öppen grusplan och att ställa in ratten.
+Just nu går det att köra rallysträckan Skogsvägen på tid och att ställa in ratten.
 
 ## Utveckling
 
@@ -12,6 +12,7 @@ Projektet använder [Godot 4.8](https://godotengine.org/). Öppna `project.godot
 godot --headless --path . --import                                     # första gången
 godot --headless --path . --fixed-fps 120 --script res://tests/run_tests.gd            # tester
 godot --headless --path . --script res://tests/run_audio_tests.gd      # tester för ljudet
+godot --headless --path . --fixed-fps 120 --script res://tests/run_stage_tests.gd      # tester för rallysträckan, en robot kör hela
 mkdir -p build
 godot --headless --path . --export-release Windows build/ClassicRacing.exe
 ```
@@ -34,6 +35,19 @@ Exporten kräver att Godots exportmallar för Windows är installerade.
 Mått är i meter, framåt är -Z och uppåt +Y. Bilens origo ligger på marken mitt mellan axlarna. Kollisionslager 1 är mark, 2 är bilar och 3 är lösa föremål.
 
 En ny bil blir automatiskt provkörd av testerna när den får en mapp i `cars/`.
+
+### Rallysträckan
+
+`scripts/stage/skogsvagen.gd` beskriver sträckan: kurvor, krön, sjö, stugor och timmer. Allt annat byggs av koden när spelet startar, så en ändring där räcker för att lägga om vägen.
+
+| Klass | Ansvar |
+| --- | --- |
+| `RallyStage` | Sätter ihop sträckan och följer bilen längs vägen. |
+| `StageRoute` | Vägens mittlinje: läge, riktning och var på vägen något befinner sig. |
+| `StageTerrain`, `StageForest`, `StageProps` | Väg och mark, växtlighet, portar och hus. |
+| `StageClock`, `BestTimes`, `StageHud` | Nedräkning och tider, sparade bästa tider per bil, texten på skärmen. |
+
+Grusplanen finns kvar i `scenes/stages/gravel_pad.tscn`. Byt `stage_scene` i `scenes/drive.tscn` för att köra där.
 
 ### Ljud
 

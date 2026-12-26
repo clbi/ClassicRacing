@@ -4,7 +4,7 @@ extends Stage
 
 ## The car starts with its middle this far behind the start line.
 const BEHIND_LINE := 8.0
-const START_COLOR := Color("2f7d3b")
+const START_COLOR := Color("1d5a28")
 const SPLIT_COLOR := Color("1f4e9c")
 const FINISH_COLOR := Color("a8231c")
 ## Further from the middle than this, the car no longer follows the road.

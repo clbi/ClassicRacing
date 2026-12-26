@@ -45,7 +45,14 @@ En ny bil blir automatiskt provkörd av testerna när den får en mapp i `cars/`
 | `RallyStage` | Sätter ihop sträckan och följer bilen längs vägen. |
 | `StageRoute` | Vägens mittlinje: läge, riktning och var på vägen något befinner sig. |
 | `StageTerrain`, `StageForest`, `StageProps` | Väg och mark, växtlighet, portar och hus. |
+| `NatureMeshes` | Träd, växter och stenar, byggda av fotograferade grenar och bark. |
 | `StageClock`, `BestTimes`, `StageHud` | Nedräkning och tider, sparade bästa tider per bil, texten på skärmen. |
+
+Texturer till mark, bark och himmel är fotografier med fri licens, se `CREDITS.md`. Grenar och gräs i `assets/nature` sätts ihop av `tools/nature/generate.py`. Träden på långt håll är bilder av de detaljerade träden. Gör om dem efter en ändring av ett träd (kräver en skärm):
+
+```sh
+godot --path . --rendering-method forward_plus --script res://tools/nature/bake_trees.gd
+```
 
 Grusplanen finns kvar i `scenes/stages/gravel_pad.tscn`. Byt `stage_scene` i `scenes/drive.tscn` för att köra där.
 

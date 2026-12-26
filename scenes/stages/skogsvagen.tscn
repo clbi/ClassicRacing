@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/stage/rally_stage.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/audio/forest_ambience.tscn" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.25, 0.43, 0.68, 1)
+sky_horizon_color = Color(0.78, 0.82, 0.82, 1)
+ground_bottom_color = Color(0.2, 0.24, 0.18, 1)
+ground_horizon_color = Color(0.72, 0.77, 0.76, 1)
+sun_angle_max = 12.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+tonemap_mode = 2
+tonemap_exposure = 1.1
+fog_enabled = true
+fog_light_color = Color(0.72, 0.78, 0.78, 1)
+fog_sun_scatter = 0.15
+fog_density = 0.0028
+fog_sky_affect = 0.0
+
+[node name="Skogsvagen" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="ForestAmbience" parent="." instance=ExtResource("2")]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-34, -128, 0)
+light_color = Color(1, 0.91, 0.76, 1)
+light_energy = 1.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_max_distance = 120.0

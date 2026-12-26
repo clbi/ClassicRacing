@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c1v4m48g23oja"
-path="res://.godot/imported/wind.wav-031e9b50f40f807b28b6ff00877ab6e0.sample"
+uid="uid://e0q4o810ymuv"
+path="res://.godot/imported/ambience.wav-269b3c6898e61e56070384b1aa724790.sample"
 
 [deps]
 
-source_file="res://assets/audio/forest/wind.wav"
-dest_files=["res://.godot/imported/wind.wav-031e9b50f40f807b28b6ff00877ab6e0.sample"]
+source_file="res://assets/audio/forest/ambience.wav"
+dest_files=["res://.godot/imported/ambience.wav-269b3c6898e61e56070384b1aa724790.sample"]
 
 [params]
 

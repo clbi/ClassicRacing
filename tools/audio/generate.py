@@ -32,7 +32,10 @@ BANDS = {800: 16, 1400: 24, 2200: 36, 3300: 52, 4700: 72, 6500: 96}  # rpm: cycl
 
 # Stretches of recording where the engine can be followed, per car.
 # (source, from s, to s, lowest and highest firing frequency in Hz)
+# At idle an overtone can be the clearest line to follow. Then those are its
+# limits, and a sixth value says how many ignitions there are per period of it.
 # "on" is under power or revving up, "off" is coasting or revs falling.
+# "low_on" and "low_off" replace them in the loops below the given rpm.
 ENGINES = {
     # An MGB driven hard with the microphone at the exhaust: a simple, coarse
     # four cylinder like Volvo's. Idle is a real Volvo four, from a PV544.
@@ -58,14 +61,16 @@ ENGINES = {
         off=[("saab_9000_turbo_a", 13.0, 14.2, 45, 150), ("saab_9000_turbo_b", 11.9, 14.0, 60, 140),
              ("saab_9000_turbo_b", 8.5, 9.4, 40, 125), ("saab_9000_turbo_b", 15.95, 17.2, 55, 160)],
         idle=[("saab_9000_turbo_a", 2.0, 4.5, 28, 50), ("saab_9000_turbo_b", 2.5, 4.1, 28, 50)]),
-    # Revs of an unknown four, and at the top a real Toyota twin cam (4A-GE).
+    # An Alfa Romeo twin cam accelerating hard with the microphone on the road
+    # under the exhaust, up to 6,600 rpm. It never runs slowly under power, so
+    # idle and low revs come from an Audi two-litre turbo four.
     "toyota_celica": dict(
-        on=[("revving_engine", 1.4, 2.25, 45, 210), ("revving_engine", 2.95, 3.45, 90, 210),
-            ("revving_engine", 4.3, 4.7, 100, 210), ("revving_engine", 5.45, 5.75, 100, 210),
-            ("toyota_4age", 0.1, 4.6, 230, 300)],
-        off=[("revving_engine", 2.3, 2.85, 90, 210), ("revving_engine", 3.5, 4.2, 90, 210),
-             ("revving_engine", 4.75, 5.3, 100, 210), ("revving_engine", 5.85, 6.85, 90, 210)],
-        idle=[("exhaust_idle", 0.2, 11.8, 25, 40)]),
+        on=[("alfa_under_exhaust", 0.9, 2.35, 75, 130), ("alfa_under_exhaust", 2.7, 3.92, 95, 235),
+            ("alfa_under_exhaust", 6.3, 9.95, 100, 170)],
+        off=[("alfa_under_exhaust", 4.12, 5.0, 100, 235), ("alfa_under_exhaust", 10.12, 10.8, 110, 170)],
+        idle=[("audi_turbo_ramp", 0.3, 4.6, 45, 62, 0.5)],
+        low_on=(2000, [("audi_turbo_ramp", 7.6, 13.0, 25, 150)]),
+        low_off=(3000, [("audi_turbo_ramp", 24.4, 28.6, 25, 130)])),
 }
 
 # Loudness (dB) by frequency (Hz) of an engine recorded near the exhaust.
@@ -185,12 +190,12 @@ def cycles_of(clip):
 
     Returns the sound and the engine speed (rpm) of each cycle.
     """
-    name, start, end, low, high = clip
+    name, start, end, low, high, *ignitions = clip
     margin = 0.1
     whole = source(name)
     first = max(0, int((start - margin) * RATE))
     x = whole[first:int((end + margin) * RATE)]
-    phase = firing_phase(x, low, high) / 4  # four ignitions per cycle
+    phase = firing_phase(x, low, high) * (ignitions[0] if ignitions else 1) / 4  # four ignitions per cycle
     inside = (np.arange(len(x)) >= start * RATE - first) & (np.arange(len(x)) <= end * RATE - first)
     c0, c1 = np.ceil(phase[inside][0]), np.floor(phase[inside][-1])
     n = int(c1 - c0)
@@ -220,7 +225,12 @@ def engine_loop(car, rpm, on):
     e = ENGINES[car]
     r = rng(f"{car}{rpm}{on}")
     count = BANDS[rpm]
-    clips = e["idle"] if rpm == 800 else e["on" if on else "off"]
+    clips = e["on" if on else "off"]
+    limit, low_clips = e.get("low_on" if on else "low_off", (0, None))
+    if rpm == 800:
+        clips = e["idle"]
+    elif rpm < limit:
+        clips = low_clips
     bank = [cycles_of(c) for c in clips]
     S, Q = SAMPLES_PER_CYCLE, SAMPLES_PER_CYCLE // 4
 

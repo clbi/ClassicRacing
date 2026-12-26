@@ -25,7 +25,7 @@ func _initialize() -> void:
 	var profile := StringName(args[0]) if args.size() > 0 else &"volvo_240"
 	_path = args[1] if args.size() > 1 else "user://drive.wav"
 	seed(1)
-	_turbo = String(profile).contains("turbo")
+	_turbo = profile != &"volvo_240"
 	AudioServer.add_bus_effect(0, _recorder)
 	_audio = load("res://scenes/audio/car_audio.tscn").instantiate()
 	_audio.engine_profile = profile

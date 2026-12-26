@@ -109,19 +109,21 @@ def build(out):
     car.add(pillow(wing, "x", -0.770, 0.770, 0.012, "BlackTrim", 3))
 
     # tail lamps
-    car.end(rect(0.375, 0.602, hw + 0.002, 0.765, 0.012), 0.006, 0.14, "BlackTrim", "tail", mirror=True)
-
-    def lamp(x0, z0, x1, z1, mat):
-        car.end(rect(x0, z0, x1, z1, 0.004), 0.014, 0.13 if x1 > hw else 0.0, mat, "tail", r=0.005, mirror=True)
-    lamp(0.690, 0.610, hw + 0.007, 0.757, "Indicator")
-    lamp(0.500, 0.610, 0.682, 0.757, "BrakeLight")
-    lamp(0.385, 0.610, 0.492, 0.680, "ReverseLight")
-    lamp(0.385, 0.688, 0.492, 0.757, "BrakeLight")
+    a, b, c, bottom, mid, top = 0.385, 0.496, 0.686, 0.606, 0.682, 0.760
+    car.tail_lamp(a, bottom, hw, top, [
+        (c, bottom, hw, top, "Indicator"), (b, bottom, c, top, "BrakeLight"),
+        (a, bottom, b, mid, "ReverseLight"), (a, mid, b, top, "BrakeLight")])
     car.plate("SVB 900", 0, 0.682, 0, front=False)
+    car.badge("SAAB", -0.720, 0.796, 0.046)
+    car.badge("900 TURBO", 0.720, 0.796, 0.046)
+    car.end(circle(0, 0.828, 0.021, 28), 0.003, 0.01, "BlackTrim", "tail")
+    car.end_ring(circle(0, 0.828, 0.021, 28), 0.004, 0.005, 0.01, "Chrome", "tail")
+    car.lock(0, 0.782)
+    car.plate_lamp(0.757, half=0.09)
 
     fittings = car.cabin_fittings(1.80, 2.22, 2.95, half=0.58, mirror_at=(1.99, 1.270))
-    ex = prism(circle(-0.50, 0.28, 0.030, 20), "s", 4.35, 4.66, "Chrome")
-    car.finish([*fittings, ex])
+    ex = car.exhaust(-0.50, 0.28, 0.030, 4.35, 4.66)
+    car.finish([*fittings, *ex])
     car.steering_wheel()
 
     def rim(r, x):

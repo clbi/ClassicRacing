@@ -122,20 +122,20 @@ def build(out):
     car.side(rect(1.285, 0.216, 3.150, 0.292, 0.004), 0.003, 0.01, "BlackTrim")
 
     # tail: wide wrap-around lamps
-    def lamp(x0, z0, x1, z1, mat):
-        car.end(rect(x0, z0, x1, z1, 0.004), 0.017, 0.13 if x1 > hw else 0.0, mat, "tail", r=0.005, mirror=True)
-    car.end(rect(0.475, 0.612, hw + 0.004, 0.822, 0.012), 0.008, 0.14, "BlackTrim", "tail", mirror=True)
-    lamp(0.665, 0.722, hw + 0.010, 0.815, "Indicator")
-    lamp(0.665, 0.620, hw + 0.010, 0.714, "BrakeLight")
-    lamp(0.575, 0.620, 0.657, 0.815, "BrakeLight")
-    lamp(0.483, 0.620, 0.567, 0.714, "ReverseLight")
-    lamp(0.483, 0.722, 0.567, 0.815, "BrakeLight")
+    a, b, c, bottom, mid, top = 0.483, 0.571, 0.661, 0.620, 0.718, 0.815
+    car.tail_lamp(a, bottom, hw, top, [
+        (c, mid, hw, top, "Indicator"), (c, bottom, hw, mid, "BrakeLight"), (b, bottom, c, top, "BrakeLight"),
+        (a, mid, b, top, "BrakeLight"), (a, bottom, b, mid, "ReverseLight")])
     car.plate("VLV 240", 0, 0.712, 0, front=False)
+    car.badge("VOLVO", -0.700, 0.868)
+    car.badge("240", 0.700, 0.868)
+    car.lock(0, 0.828)
+    car.plate_lamp(0.788)
 
     fittings = car.cabin_fittings(1.72, 2.20, 2.98, mirror_at=(1.96, 1.285))
     # exhaust
-    ex = prism(circle(-0.52, 0.30, 0.024, 20), "s", 4.45, 4.72, "Chrome")
-    car.finish([*fittings, ex])
+    ex = car.exhaust(-0.52, 0.30, 0.024, 4.45, 4.72)
+    car.finish([*fittings, *ex])
     car.steering_wheel()
 
     def rim(r, x):

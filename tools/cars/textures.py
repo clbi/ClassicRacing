@@ -34,8 +34,12 @@ def main():
     y, x = np.mgrid[0:N, 0:N] / N
     flutes = np.sqrt(np.clip(1 - (2 * (x * 4 % 1) - 1) ** 2, 0, 1))
     save("lamp_lens_normal.png", flutes * 14, 0.5)
-    prism = np.minimum(np.abs((x * 8 % 1) - 0.5), np.abs((y * 8 % 1) - 0.5))
-    save("tail_lens_normal.png", prism * 26, 0.5)
+    # fine ribs across the lens, with a hint of the reflector cells that shine through it
+    ribs = np.abs((y * 20 % 1) - 0.5) * 2
+    save("tail_lens_normal.png", ribs * 2.5, 0.5)
+    cells = np.sin(x * 2 * np.pi * 4) * np.sin(y * 2 * np.pi * 4)
+    glow = 0.86 + 0.07 * cells + 0.14 * (ribs - 0.5)
+    Image.fromarray((np.clip(glow, 0, 1) * 255).round().astype(np.uint8)).convert("RGB").save(OUT / "tail_lens.png")
     save("grain_normal.png", noise(1, [(34, 1.0, 60), (60, 0.6, 60)]), 0.35)
     weave = np.sin(x * 2 * np.pi * 32) * np.sign(np.sin(y * 2 * np.pi * 16)) + np.sin(y * 2 * np.pi * 32) * 0.7
     save("cloth_normal.png", weave + 0.4 * noise(2, [(20, 1.0, 40)]), 0.30)

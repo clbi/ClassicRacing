@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Surface" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/stage/surface.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sound = &"asphalt"
+grip = 1.0
+peak_slip_angle = 0.14
+peak_slip_ratio = 0.1
+falloff = 1.35
+rolling_resistance = 0.013
+roughness = 0.003
+dust = 0.0

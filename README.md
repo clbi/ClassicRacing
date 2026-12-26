@@ -2,7 +2,7 @@
 
 Ett rallyspel för Windows med klassiska bilar från 80- och 90-talet, gjort för att köras med ratt. Planen finns i [ärende 1](https://github.com/clbi/ClassicRacing/issues/1).
 
-Just nu finns bara etapp 1: ett program som testar att ratten fungerar.
+Just nu går det att köra en bil på en öppen grusplan och att ställa in ratten.
 
 ## Utveckling
 
@@ -10,13 +10,30 @@ Projektet använder [Godot 4.8](https://godotengine.org/). Öppna `project.godot
 
 ```sh
 godot --headless --path . --import                                     # första gången
-godot --headless --path . --script res://tests/run_tests.gd            # tester
+godot --headless --path . --fixed-fps 120 --script res://tests/run_tests.gd            # tester
 godot --headless --path . --script res://tests/run_audio_tests.gd      # tester för ljudet
 mkdir -p build
 godot --headless --path . --export-release Windows build/ClassicRacing.exe
 ```
 
 Exporten kräver att Godots exportmallar för Windows är installerade.
+
+## Så hänger det ihop
+
+| Del | Var | Ansvar |
+| --- | --- | --- |
+| `Drive` | `scenes/drive.tscn`, `scripts/drive/` | Startscenen. Ställer en bil på en bana och kopplar in förare, kamera, instrument och meny. |
+| `Stage` | `scripts/stage/stage.gd`, `scenes/stages/` | Banan: startplats, underlag, återställning och tidtagning. Varje bana ärver `Stage`. |
+| `Surface` | `surfaces/<namn>.tres` | Grepp, rullmotstånd och ojämnhet för ett underlag. |
+| `Car` | `scenes/car.tscn`, `scripts/car/` | Körfysiken. Samma scen för alla bilar. |
+| `CarSpec` | `cars/<bil>/<bil>.tres` | Allt som skiljer en bil från en annan. |
+| Modell | `assets/cars/<bil>/` | Bilens utseende. Utan modell visas en enkel låda. |
+| `CarAudio` | `scenes/audio/car_audio.tscn` | Bilens ljud. Får sina värden av `Car`. |
+| Ratten | `scripts/wheel/`, `scenes/wheel_test.tscn` | Tar reda på hur ratten är kopplad och sparar det. |
+
+Mått är i meter, framåt är -Z och uppåt +Y. Bilens origo ligger på marken mitt mellan axlarna. Kollisionslager 1 är mark, 2 är bilar och 3 är lösa föremål.
+
+En ny bil blir automatiskt provkörd av testerna när den får en mapp i `cars/`.
 
 ### Ljud
 

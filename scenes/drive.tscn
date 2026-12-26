@@ -1,0 +1,10 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/drive/drive.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/stages/gravel_pad.tscn" id="2"]
+[ext_resource type="Resource" path="res://cars/volvo_240/volvo_240.tres" id="3"]
+
+[node name="Drive" type="Node3D"]
+script = ExtResource("1")
+stage_scene = ExtResource("2")
+car_spec = ExtResource("3")

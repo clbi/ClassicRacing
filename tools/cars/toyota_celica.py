@@ -1,4 +1,4 @@
-"""Toyota Celica GT-Four (ST185), early 1990s."""
+"""Toyota Celica GT-Four (ST185), early 1990s, drawn after a photo from Claes."""
 
 import numpy as np
 
@@ -34,7 +34,7 @@ def warp(x, s, z):
 
 
 def build(out):
-    car = Car("ToyotaCelica", SPEC, SILHOUETTE, warp, {"Paint": ((0.78, 0.78, 0.76), 0.0, 0.22), "Rim": ((0.66, 0.67, 0.68), 0.6, 0.3)})
+    car = Car("ToyotaCelica", SPEC, SILHOUETTE, warp, {"Paint": ((0.56, 0.008, 0.010), 0.0, 0.22), "Rim": ((0.66, 0.67, 0.68), 0.6, 0.3)})
     hw = car.hw
     car.step = 0.045  # the nose is round, so its parts need a finer grid
     car.body_step = 0.065
@@ -64,23 +64,28 @@ def build(out):
     car.gap_side([(1.530, 0.27), (1.500, 0.60, 0.3), (1.555, 0.865)])
     car.gap_side([(2.690, 0.27), (2.735, 0.60, 0.5), (2.700, 0.865)])
     car.gap_side([(1.40, 0.262), (2.95, 0.262)])
-    car.gap_top([(0.0, 0.235), (0.430, 0.235, 0.03), (0.440, 0.480, 0.02), (0.725, 0.495, 0.03), (0.775, 0.85, 0.4), (0.79, 1.320)])
+    car.gap_top([(0.430, 0.190), (0.440, 0.480, 0.02), (0.725, 0.495, 0.03), (0.775, 0.85, 0.4), (0.79, 1.320)])
     car.gap_top([(0.0, 1.300), (0.79, 1.320)])
     car.gap_top([(0.0, 2.94), (0.70, 2.94, 0.1), (0.76, 3.5), (0.76, 4.24)])
     car.gap_end([(0.76, 0.86), (0.76, 0.640, 0.03), (0.0, 0.640)], "tail")
     # closed pop-up headlamps
-    car.gap_top([(0.430, 0.235), (0.700, 0.262, 0.03), (0.725, 0.495)])
+    car.gap_top([(0.430, 0.190), (0.700, 0.200, 0.03), (0.725, 0.495)])
 
     # nose: one body-coloured piece with openings and driving lamps
-    lower = rpoly([(-0.560, 0.232, .02), (0.560, 0.232, .02), (0.590, 0.345, .02), (-0.590, 0.345, .02)])
-    car.recess(lower, 0.070)
-    for z in (0.252, 0.276, 0.300, 0.324):
-        car.end(rect(-0.565, z, 0.565, z + 0.009, 0.002), -0.004, 0.030, "BlackTrim")
-    car.recess(rect(-0.360, 0.492, 0.360, 0.528, 0.012), 0.050)
-    car.end(rpoly([(-0.034, 0.566, .01), (0.034, 0.566, .01), (0.034, 0.600, .01), (-0.034, 0.600, .01)]), 0.006, 0.01, "Chrome", r=0.004)
-    car.end(rect(0.445, 0.372, 0.640, 0.422, 0.008), 0.006, 0.02, "Indicator", r=0.004, mirror=True)
-    car.end(rpoly([(0.690, 0.484, .008), (hw + 0.004, 0.484, .010), (hw + 0.004, 0.526, .010), (0.700, 0.526, .008)]), 0.006, 0.16, "Indicator", r=0.004, mirror=True)
-    car.plate("TYV 185", 0, 0.408, -0.012, h=0.050)
+    lower = rpoly([(-0.330, 0.240, .03), (0.330, 0.240, .03), (0.440, 0.335, .025), (-0.440, 0.335, .025)])
+    car.recess(lower, 0.080)
+    for x in (0.0, 0.110, 0.220, 0.320):
+        car.end(rect(x - 0.008, 0.244, x + 0.008, 0.332), -0.030, 0.060, "BlackTrim", mirror=x > 0)
+    # black band between the hood and the bumper, with a clear lamp at each end
+    band = rpoly([(-0.800, 0.550, .02), (0.800, 0.550, .02), (0.815, 0.606, .02), (-0.815, 0.606, .02)])
+    car.recess(band, 0.045, "BlackTrim")
+    car.end(rect(-0.590, 0.572, 0.590, 0.584, 0.004), -0.004, 0.045, "BlackTrim")
+    car.end(rpoly([(0.610, 0.557, .006), (0.785, 0.557, .018), (0.800, 0.599, .014), (0.650, 0.599, .006)]), -0.002, 0.045, "ClearLens", r=0.004, mirror=True)
+    fog = rect(0.470, 0.392, 0.670, 0.436, 0.012)
+    car.end_ring(fog, 0.006, 0.004, 0.02, "BlackTrim", mirror=True)
+    car.end(fog, 0.004, 0.02, "ClearLens", r=0.004, mirror=True)
+    car.side(rect(1.385, 0.640, 1.440, 0.662, 0.008), 0.008, 0.0, "ClearLens", 0.004)
+    car.plate("TYV 185", 0, 0.440, -0.012, h=0.050)
     mud_flaps(car, (F, R), back=0.365)
     car.wipers(0.945, 0.48)
     car.mirrors(1.79, 0.875, "Paint", arm=0.02)
@@ -110,10 +115,10 @@ def build(out):
     car.gap_end([(0.86, 0.560), (0.0, 0.560)], "tail")
 
     # rear wing on three feet
-    wing = rpoly([(4.060, 1.040, .012), (4.120, 1.062, .03), (4.330, 1.050, .012), (4.320, 1.030, .008), (4.100, 1.022, .02)])
+    wing = rpoly([(4.060, 0.980, .012), (4.120, 1.002, .03), (4.340, 0.995, .012), (4.330, 0.975, .008), (4.100, 0.962, .02)])
     car.add(pillow(wing, "x", -0.790, 0.790, 0.008, "Paint", 1))
     for x in (-0.765, 0.0, 0.765):
-        car.add(prism(rpoly([(4.080, 0.880), (4.300, 0.850), (4.310, 1.040), (4.120, 1.045)]), "x", x - 0.025, x + 0.025, "Paint"))
+        car.add(prism(rpoly([(4.080, 0.880), (4.300, 0.850), (4.310, 0.982), (4.120, 0.985)]), "x", x - 0.025, x + 0.025, "Paint"))
 
     fittings = car.cabin_fittings(1.76, 2.18, 2.85, floor=0.25, seat_h=0.25, wheel_z=0.80, half=0.58, eye_z=1.085, mirror_at=(2.08, 1.155))
     ex = prism(circle(-0.50, 0.25, 0.034, 20), "s", 4.10, 4.40, "Chrome")
@@ -121,6 +126,6 @@ def build(out):
     car.steering_wheel()
 
     def rim(r, x):
-        return spokes(5, 0.050, r - 0.010, 0.062, 0.050, x - 0.004, x - 0.004, depth=0.035) + hub(0.066, x) + [lathe([(x - 0.03, r - 0.026), (x - 0.004, r - 0.022), (x - 0.002, r - 0.006)], "Rim")]
-    car.wheels(0.310, 0.215, 0.192, rim)
+        return spokes(5, 0.050, r - 0.010, 0.050, 0.076, x - 0.004, x - 0.004, depth=0.035) + hub(0.066, x) + [lathe([(x - 0.03, r - 0.026), (x - 0.004, r - 0.022), (x - 0.002, r - 0.006)], "Rim")]
+    car.wheels(0.310, 0.215, 0.203, rim)
     car.export(out)

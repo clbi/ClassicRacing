@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="CarSpec" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CarSpec" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/car/car_spec.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/cars/volvo_240/volvo_240.glb" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = &"volvo_240"
 display_name = "Volvo 240"
+model = ExtResource("2")

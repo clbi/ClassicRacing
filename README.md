@@ -4,6 +4,12 @@ Ett rallyspel för Windows med klassiska bilar från 80- och 90-talet, gjort fö
 
 Just nu går det att köra rallysträckan Skogsvägen på tid med fyra bilar (Volvo 240, Saab 900 Turbo, Volvo 740 Turbo och Toyota Celica GT-Four) och att ställa in ratten.
 
+## Ladda ner
+
+**[Ladda ner senaste versionen för Windows](https://github.com/clbi/ClassicRacing/releases/latest)**
+
+Välj zip-filen under Assets, packa upp den och starta `ClassicRacing.exe`. Windows kan varna för en okänd utgivare, eftersom spelet inte är signerat. Välj då "Mer information" och "Kör ändå".
+
 ## Utveckling
 
 Projektet använder [Godot 4.8](https://godotengine.org/). Öppna `project.godot` i Godot, eller kör från kommandoraden:

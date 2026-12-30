@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"toyota_celica"
 display_name = "Toyota Celica GT-Four"
+description = "Fyrhjulsdriven med turbo. Snabbast på grus."
 model = ExtResource("2")
 mass = 1390.0
 size = Vector3(1.745, 1.3, 4.41)

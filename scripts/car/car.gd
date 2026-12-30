@@ -370,11 +370,7 @@ func _add_wheels() -> void:
 		var wheel := CarWheel.new()
 		wheel.is_front = i < 2
 		wheel.side = -1.0 if i % 2 == 0 else 1.0
-		wheel.mount = Vector3(
-			wheel.side * (spec.track_front if wheel.is_front else spec.track_rear) / 2,
-			spec.wheel_radius,
-			spec.wheelbase / 2 * (-1.0 if wheel.is_front else 1.0)
-		)
+		wheel.mount = spec.wheel_mount(i)
 		var share := spec.front_weight if wheel.is_front else 1.0 - spec.front_weight
 		var corner_mass := spec.mass * share / 2
 		wheel.static_load = corner_mass * 9.8

@@ -5,6 +5,8 @@ extends Resource
 ## Same as the folder in res://cars/ and res://assets/cars/. Also picks the engine sound.
 @export var id := &""
 @export var display_name := ""
+## One line for the start menu.
+@export var description := ""
 ## See assets/cars/README.md for the nodes it must have. Empty gives a simple box car.
 @export var model: PackedScene
 
@@ -74,3 +76,22 @@ func ratio(gear: int) -> float:
 	if gear < 0:
 		return -reverse_ratio * final_drive
 	return gear_ratios[gear - 1] * final_drive
+
+
+## Where a wheel's hub is with the car at rest. Front left, front right, rear left, rear right.
+func wheel_mount(index: int) -> Vector3:
+	return Vector3(
+		(-0.5 if index % 2 == 0 else 0.5) * (track_front if index < 2 else track_rear),
+		wheel_radius,
+		wheelbase * (-0.5 if index < 2 else 0.5)
+	)
+
+
+## Moves the wheels of a model that is only for show to where they belong. Returns them.
+func place_wheels(shown: Node3D) -> Array[Node3D]:
+	var wheels: Array[Node3D] = []
+	for i in 4:
+		var wheel: Node3D = shown.find_child(["WheelFL", "WheelFR", "WheelRL", "WheelRR"][i], true, false)
+		wheel.position = wheel_mount(i)
+		wheels.append(wheel)
+	return wheels

@@ -17,6 +17,9 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
+	if GameSettings.show_fps:
+		draw_string(font, Vector2(size.x - 110, 26), "%d b/s" % Engine.get_frames_per_second(),
+			HORIZONTAL_ALIGNMENT_RIGHT, 90, 16, LINE)
 	var centre := size - Vector2(130, 125)
 	var radius := 88.0
 	var top := ceilf(car.spec.max_rpm / 1000.0) * 1000.0

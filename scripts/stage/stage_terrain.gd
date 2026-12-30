@@ -33,25 +33,28 @@ var chunks: Array[Vector2] = []
 var lake_centre := Vector3.INF  # At the height of the water.
 var lake_radius := 0.0
 
+var _hilliness: float
 var _hills := FastNoiseLite.new()
 var _bumps := FastNoiseLite.new()
 var _ground_material: ShaderMaterial
 
 
-func _init(notes: Array, crests: Array, lake: Array[float]) -> void:
-	_hills.seed = 240
+func _init(layout: StageLayout) -> void:
+	_hilliness = layout.hilliness
+	_hills.seed = layout.landscape_seed
 	_hills.frequency = 1.0 / 520.0
 	_hills.fractal_octaves = 2
-	_bumps.seed = 740
+	_bumps.seed = layout.landscape_seed + 500
 	_bumps.frequency = 1.0 / 70.0
 	_bumps.fractal_octaves = 2
 
-	route = StageRoute.new(notes)
+	route = StageRoute.new(layout.notes)
+	var lake := layout.lake
 	var beside := route.position_at(lake[0]) + route.right_at(lake[0]) * lake[1]
 	var shore := _hills_at(beside.x, beside.z)
 	lake_centre = Vector3(beside.x, shore - 1.6, beside.z)
 	lake_radius = lake[2]
-	route.lay_on(_landscape, crests)
+	route.lay_on(_landscape, layout.crests)
 	# The road must never end up under water.
 	lake_centre.y = minf(lake_centre.y, _lowest_road_near_lake() - 1.6)
 
@@ -114,7 +117,7 @@ func _is_past_an_end(position: Vector3, offset: float) -> bool:
 
 
 func _hills_at(x: float, z: float) -> float:
-	return _hills.get_noise_2d(x, z) * 34.0
+	return _hills.get_noise_2d(x, z) * _hilliness
 
 
 func _landscape(x: float, z: float) -> float:
@@ -144,7 +147,9 @@ func _build_road() -> void:
 	profile.append_array(PROFILE)
 
 	for first in range(0, route.points.size() - 1, ROAD_CHUNK):
-		var last := mini(first + ROAD_CHUNK, route.points.size() - 1)
+		# One row more than needed: a wheel could otherwise fall through the hairline
+		# crack where two pieces only just meet.
+		var last := mini(first + ROAD_CHUNK + 1, route.points.size() - 1)
 		var grid := SurfaceGrid.new(profile.size(), last - first + 1)
 		for i in range(first, last + 1):
 			var middle := route.points[i]

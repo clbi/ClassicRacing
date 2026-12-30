@@ -20,6 +20,8 @@ Från [Poly Haven](https://polyhaven.com/license), hämtat via [en kopia i 1K](h
 | `assets/ground/pine_bark_*` | [pine_bark](https://polyhaven.com/a/pine_bark) |
 | `assets/ground/planks_*` | [raw_plank_wall](https://polyhaven.com/a/raw_plank_wall) |
 | `assets/ground/roof_*` | [clay_roof_tiles_02](https://polyhaven.com/a/clay_roof_tiles_02) |
+| `assets/sky/late_afternoon.jpg` | [qwantani_late_afternoon_puresky](https://polyhaven.com/a/qwantani_late_afternoon_puresky), hämtat via [samma kopia som himlen nedan](https://huggingface.co/datasets/Azily/polyhaven_outdoor), nedskalad |
+| `assets/sky/misty_morning.jpg` | [kloofendal_misty_morning_puresky](https://polyhaven.com/a/kloofendal_misty_morning_puresky), hämtat via samma kopia, nedskalad |
 | `assets/sky/partly_cloudy.jpg` | [kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), hämtat via [en annan kopia](https://huggingface.co/datasets/Azily/polyhaven_outdoor), nedskalad och med svagare färger |
 
 Från [ambientCG](https://docs.ambientcg.com/license/), hämtat via [en kopia](https://huggingface.co/datasets/nyuuzyou/ambientcg): blad och strån ur LeafSet002, LeafSet005, Foliage001, Foliage002 och Foliage006. De ingår i `birch_branch`, `blueberry`, `grass` och `grass_tall` i `assets/nature`. Gran- och tallkvistarna och björkbarken är ritade av `tools/nature/generate.py`.
@@ -52,3 +54,7 @@ CC BY kräver att upphovspersonen nämns, så den här filen ska följa med när
 | Skog | [ForestBirdsBeesKustaviErkkiT.wav](https://freesound.org/people/ekiekitabaang/sounds/56779/) | ekiekitabaang | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | forest_finland |
 
 Fartvinden och turbons sus är gjorda från grunden.
+
+## Kartläsarens röst
+
+Rösten är konstgjord. Den kommer från [sv_SE-nst-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/sv/sv_SE/nst/medium), tränad av KBLab på Kungliga biblioteket på inspelningar som är släppta under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Replikerna är skapade med [Piper](https://github.com/OHF-Voice/piper1-gpl) av `tools/audio/voice.py`.

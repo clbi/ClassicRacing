@@ -8,7 +8,7 @@ const HIGH := 2
 const NAMES: Array[String] = ["Låg", "Medel", "Hög"]
 
 
-static func apply(level: int, viewport: Viewport, stage: Stage) -> void:
+static func apply(level: int, viewport: Viewport, world: Node) -> void:
 	viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
 	viewport.use_taa = level == HIGH
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if level == HIGH else Viewport.SCREEN_SPACE_AA_FXAA
@@ -19,7 +19,7 @@ static func apply(level: int, viewport: Viewport, stage: Stage) -> void:
 		RenderingServer.SHADOW_QUALITY_SOFT_LOW,
 		RenderingServer.SHADOW_QUALITY_SOFT_HIGH,
 	][level])
-	for node: WorldEnvironment in stage.find_children("*", "WorldEnvironment", true, false):
+	for node: WorldEnvironment in world.find_children("*", "WorldEnvironment", true, false):
 		_limit(node, level)
 
 

@@ -1,5 +1,5 @@
 extends Control
-## Stage 1: walks the player through every control on the wheel and reports what it found.
+## Walks the player through every control on the wheel and reports what it found.
 
 enum Phase { CONNECT, WAKE, DETECT, VIBRATION, DONE }
 
@@ -165,8 +165,8 @@ func _shift(button: int) -> void:
 			return
 
 
-func _drive() -> void:
-	get_tree().change_scene_to_file("res://scenes/drive.tscn")
+func _leave() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
 func _vibrate(weak: float, strong: float) -> void:
@@ -199,13 +199,14 @@ func _show_phase() -> void:
 			_heading.text = "Ingen ratt hittad"
 			_instruction.text = "Koppla in ratten i datorn."
 			_hint.text = "Sitter den redan i? Dra ur kabeln, vänta några sekunder och sätt i den igen."
-			_add_action("Kör med tangentbordet", _drive)
+			_add_action("Till startmenyn", _leave)
 		Phase.WAKE:
 			_heading.text = "Väck ratten"
 			_instruction.text = "Vrid ratten åt båda hållen och trampa på båda pedalerna. Släpp sedan allt."
 			_hint.text = "Lampan på ratten ska lysa grönt. Lyser den rött håller du in MODE i tre sekunder."
 			if _seen_input:
-				_add_action("Allt är släppt, börja testet", start_detection)
+				_add_action("Allt är släppt, börja", start_detection)
+			_add_action("Till startmenyn", _leave)
 		Phase.DETECT:
 			_heading.text = "Steg %d av %d" % [step + 1, CONTROLS.size() + 1]
 			_instruction.text = CONTROLS[step][2]
@@ -221,11 +222,11 @@ func _show_phase() -> void:
 			_add_action("Nej, inget", _finish.bind(false))
 		Phase.DONE:
 			_heading.text = "Klart!"
-			_instruction.text = "Kopiera resultatet eller ta en bild av skärmen och skicka det till Claude."
-			_hint.text = "Du kan fortsätta leka med ratten här och se att allt följer med."
+			_instruction.text = "Ratten är inställd. Prova här att allt följer med, och kör sedan."
+			_hint.text = "Fungerar något konstigt? Kopiera resultatet och skicka det till Claude."
 			_add_action("Kopiera resultatet", func() -> void: DisplayServer.clipboard_set(report))
 			_add_action("Testa igen", start_detection)
-			_add_action("Kör bilen", _drive)
+			_add_action("Till startmenyn", _leave)
 	_refresh_live()
 
 

@@ -3,6 +3,9 @@ extends Node3D
 ## Somewhere to drive. The root of every stage scene extends this. Ground is on collision layer 1.
 ## Drive puts stage and car together, neither creates the other.
 
+## A timed run has reached the finish.
+signal finished(result: StageResult)
+
 
 ## Where the car starts: origin on the ground, -Z along the road.
 func start_transform() -> Transform3D:

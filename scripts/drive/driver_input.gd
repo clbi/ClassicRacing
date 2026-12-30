@@ -37,6 +37,14 @@ func _physics_process(delta: float) -> void:
 	_vibrate(device, delta)
 
 
+## False for the buttons the player has given a job while driving.
+func is_free_button(index: int) -> bool:
+	for binding: ControlBinding in _bindings.controls.values():
+		if binding != null and binding.kind == ControlBinding.Kind.BUTTON and binding.index == index:
+			return false
+	return true
+
+
 func _exit_tree() -> void:
 	for device in Input.get_connected_joypads():
 		Input.stop_joy_vibration(device)

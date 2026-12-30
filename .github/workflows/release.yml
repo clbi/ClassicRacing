@@ -1,0 +1,72 @@
+# Builds the Windows game from main and puts the zip on the release for its version.
+# Runs only when someone presses "Run workflow" on the Actions page.
+name: Publicera spelet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+env:
+  GODOT: 4.8-stable
+  TEMPLATES: 4.8.stable
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the version
+        run: |
+          version=$(sed -n 's/^config\/version="\([0-9]*\.[0-9]*\.[0-9]*\)"$/\1/p' project.godot)
+          test -n "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Get Godot
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" && cd "$RUNNER_TEMP/godot"
+          base="https://github.com/godotengine/godot/releases/download/$GODOT"
+          for file in "Godot_v${GODOT}_linux.x86_64.zip" "Godot_v${GODOT}_export_templates.tpz" SHA512-SUMS.txt; do
+            curl -sSfL --retry 3 -O "$base/$file"
+          done
+          sha512sum -c --ignore-missing --strict SHA512-SUMS.txt
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip"
+          templates="$HOME/.local/share/godot/export_templates/$TEMPLATES"
+          mkdir -p "$templates"
+          unzip -qjo "Godot_v${GODOT}_export_templates.tpz" 'templates/windows_*_x86_64.exe' templates/version.txt -d "$templates"
+          mv "Godot_v${GODOT}_linux.x86_64" godot
+
+      - name: Test
+        run: |
+          godot="$RUNNER_TEMP/godot/godot"
+          timeout 600 "$godot" --headless --path . --import
+          timeout 300 "$godot" --headless --path . --fixed-fps 120 --script res://tests/run_tests.gd
+          timeout 300 "$godot" --headless --path . --fixed-fps 120 --script res://tests/run_stage_tests.gd
+          timeout 300 "$godot" --headless --path . --script res://tests/run_audio_tests.gd
+
+      - name: Build
+        run: |
+          mkdir -p build
+          timeout 600 "$RUNNER_TEMP/godot/godot" --headless --path . --export-release Windows build/ClassicRacing.exe
+          test "$(stat -c %s build/ClassicRacing.exe)" -gt 110000000
+          zip -j "build/ClassicRacing-$VERSION.zip" build/ClassicRacing.exe CREDITS.md
+
+      - name: Put the zip on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="v$VERSION"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --title "ClassicRacing $VERSION" --notes-file .github/release-notes.md
+          fi
+          # Fails if the zip is already there: raise the version in project.godot instead of replacing it.
+          gh release upload "$tag" "build/ClassicRacing-$VERSION.zip"

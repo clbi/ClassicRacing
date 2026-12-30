@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"saab_900_turbo"
 display_name = "Saab 900 Turbo"
+description = "Framhjulsdriven. Turbon väntar en stund och drar sedan i."
 model = ExtResource("2")
 mass = 1255.0
 size = Vector3(1.695, 1.41, 4.687)

@@ -39,7 +39,7 @@ fog_density = 0.0016
 fog_sky_affect = 0.0
 fog_aerial_perspective = 0.4
 
-[node name="Skogsvagen" type="Node3D"]
+[node name="RallyStage" type="Node3D"]
 script = ExtResource("1")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
